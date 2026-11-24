@@ -369,7 +369,8 @@
       "deleteDesc": "Action définitive. Ton profil, ta progression et tes badges seront effacés. Les abonnements en cours seront résiliés.",
       "deleteRowTitle": "Suppression définitive",
       "deleteRowBody": "Nous garderons uniquement ce que la loi nous oblige à conserver (factures pendant dix ans, par exemple). Tout le reste est supprimé sous trente jours.",
-      "deleteBtn": "Supprimer mon compte"
+      "deleteBtn": "Supprimer mon compte",
+      "deleteFailed": "La suppression n'a pas abouti, ton compte existe toujours. Réessaie dans un instant."
     },
     "deleteModal": {
       "step1Title": "Avant de supprimer ton compte",
@@ -388,8 +389,7 @@
       "step2Prompt": "Pour confirmer, tape <code>{phrase}</code> dans le champ ci-dessous.",
       "confirmLabel": "Confirmation",
       "confirmPhrase": "supprimer mon compte",
-      "deleteFinal": "Supprimer définitivement",
-      "deletedToast": "Compte programmé pour suppression."
+      "deleteFinal": "Supprimer définitivement"
     },
     "billing": {
       "meta": {

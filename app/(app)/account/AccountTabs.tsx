@@ -558,6 +558,7 @@ function SecurityPanel({
 function DataPanel({ onToast }: { onToast: (m: string) => void }) {
   const t = useTranslations('account.data');
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteFailed, setDeleteFailed] = useState(false);
 
   return (
     <Box sx={{ display: 'grid', gap: 2.25 }}>
@@ -605,6 +606,11 @@ function DataPanel({ onToast }: { onToast: (m: string) => void }) {
             </Button>
           }
         />
+        {deleteFailed ? (
+          <Box role="alert" sx={{ px: 3, pb: 2.75, fontSize: '14px', color: 'error.main' }}>
+            {t('deleteFailed')}
+          </Box>
+        ) : null}
       </Box>
 
       <DeleteModal
@@ -612,8 +618,11 @@ function DataPanel({ onToast }: { onToast: (m: string) => void }) {
         onClose={() => setModalOpen(false)}
         onConfirm={async () => {
           setModalOpen(false);
-          onToast(t('deletedToast'));
-          await deleteAccountAction();
+          // On success the action redirects and resolves without a value.
+          const result = await runAction(() =>
+            deleteAccountAction().then(() => ({ ok: true as const })),
+          );
+          setDeleteFailed(!result.ok);
         }}
       />
     </Box>

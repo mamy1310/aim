@@ -2,15 +2,15 @@
 
 import { redirect } from 'next/navigation';
 
+import { deleteAccount } from '@/lib/account/delete';
 import { requireUser } from '@/lib/auth/guards';
 import { destroySession } from '@/lib/auth/session';
-import { prisma } from '@/lib/db';
 
 export async function deleteAccountAction(): Promise<void> {
   const user = await requireUser();
 
+  await deleteAccount(user.id);
   await destroySession();
-  await prisma.user.delete({ where: { id: user.id } });
 
-  redirect('/?compte=supprime');
+  redirect('/');
 }

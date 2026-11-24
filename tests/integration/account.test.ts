@@ -1,6 +1,8 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import Stripe from 'stripe';
 
 import { prisma } from '@/lib/db';
+import { deleteAccount } from '@/lib/account/delete';
 import { exportUserData } from '@/lib/account/export';
 import { getDashboardData, illustrationFor } from '@/lib/courses/dashboard';
 import { completeLesson, submitQuiz } from '@/lib/courses/service';
@@ -10,6 +12,10 @@ vi.mock('@/lib/email/send', () => ({
   sendEmail: vi.fn(async () => undefined),
   sendBatch: vi.fn(async () => undefined),
 }));
+
+const cancel = vi.hoisted(() => vi.fn());
+
+vi.mock('@/lib/stripe/client', () => ({ stripe: () => ({ subscriptions: { cancel } }) }));
 
 async function seedLearner() {
   const user = await prisma.user.create({
@@ -148,5 +154,68 @@ describe('purge des traces de generation', () => {
 
     expect(await purgeOldGenerationLogs(now)).toEqual({ deleted: 1 });
     expect(await prisma.aIGenerationLog.count()).toBe(1);
+  });
+});
+
+describe('suppression du compte', () => {
+  // Braces matter: Vitest runs a returned function as a teardown.
+  beforeEach(() => {
+    cancel.mockReset();
+  });
+
+  async function seedSubscriber(...statuses: string[]) {
+    return prisma.user.create({
+      data: {
+        email: 'abonnee@example.com',
+        stripeSubscriptions: {
+          create: statuses.map((status) => ({
+            stripeSubscriptionId: `sub_${status}`,
+            stripePriceId: 'price_test',
+            status,
+            currentPeriodStart: new Date(),
+            currentPeriodEnd: new Date(),
+          })),
+        },
+      },
+    });
+  }
+
+  it('resilie chez Stripe ce qui peut encore etre preleve, puis efface le compte', async () => {
+    const user = await seedSubscriber('active', 'past_due', 'canceled');
+    await deleteAccount(user.id);
+
+    expect(cancel.mock.calls.flat().sort()).toEqual(['sub_active', 'sub_past_due']);
+    expect(await prisma.user.count()).toBe(0);
+    expect(await prisma.stripeSubscription.count()).toBe(0);
+  });
+
+  it('garde le compte quand Stripe ne repond pas', async () => {
+    const user = await seedSubscriber('active');
+    cancel.mockRejectedValue(new Error('reseau'));
+
+    await expect(deleteAccount(user.id)).rejects.toThrow('reseau');
+    expect(await prisma.user.count()).toBe(1);
+  });
+
+  it('efface le compte quand l abonnement n existe deja plus chez Stripe', async () => {
+    const user = await seedSubscriber('active');
+    cancel.mockRejectedValue(
+      new Stripe.errors.StripeInvalidRequestError({
+        type: 'invalid_request_error',
+        code: 'resource_missing',
+        message: 'No such subscription',
+      }),
+    );
+
+    await deleteAccount(user.id);
+    expect(await prisma.user.count()).toBe(0);
+  });
+
+  it('n appelle pas Stripe sans abonnement', async () => {
+    const user = await seedSubscriber();
+    await deleteAccount(user.id);
+
+    expect(cancel).not.toHaveBeenCalled();
+    expect(await prisma.user.count()).toBe(0);
   });
 });
