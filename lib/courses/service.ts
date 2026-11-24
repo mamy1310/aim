@@ -148,11 +148,22 @@ export async function getLessonDetail(slug: string, lessonId: string, userId?: s
   };
 }
 
-async function refreshEnrollment(userId: string, courseId: string) {
-  const [totalLessons, completedLessons, quiz] = await Promise.all([
+async function countLessons(userId: string, courseId: string) {
+  const [total, completed] = await Promise.all([
     prisma.lesson.count({ where: { courseId } }),
     prisma.lessonCompletion.count({ where: { userId, lesson: { courseId } } }),
+  ]);
+  return { total, completed };
+}
+
+async function refreshEnrollment(userId: string, courseId: string) {
+  const [lessons, quiz, enrollment] = await Promise.all([
+    countLessons(userId, courseId),
     prisma.quiz.findUnique({ where: { courseId }, select: { id: true } }),
+    prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+      select: { completedAt: true },
+    }),
   ]);
 
   const quizPassed = quiz
@@ -164,22 +175,14 @@ async function refreshEnrollment(userId: string, courseId: string) {
       )
     : true;
 
-  const progress = computeProgress(completedLessons, totalLessons);
+  const progress = computeProgress(lessons.completed, lessons.total);
   const finished = progress === 100 && quizPassed;
+  const completedAt = finished ? (enrollment?.completedAt ?? new Date()) : null;
 
   await prisma.enrollment.upsert({
     where: { userId_courseId: { userId, courseId } },
-    update: {
-      progress,
-      lastAccessedAt: new Date(),
-      completedAt: finished ? new Date() : null,
-    },
-    create: {
-      userId,
-      courseId,
-      progress,
-      completedAt: finished ? new Date() : null,
-    },
+    update: { progress, completedAt, lastAccessedAt: new Date() },
+    create: { userId, courseId, progress, completedAt },
   });
 
   return progress;
@@ -219,10 +222,18 @@ export async function submitQuiz(user: { id: string; emailVerified: Date | null 
       id: true,
       passScore: true,
       courseId: true,
-      questions: { orderBy: { order: 'asc' }, select: { id: true, options: true } },
+      questions: {
+        orderBy: { order: 'asc' },
+        select: { id: true, options: true, explanation: true },
+      },
     },
   });
   if (!quiz) return { ok: false as const, error: 'not_found' };
+
+  const lessons = await countLessons(user.id, quiz.courseId);
+  if (lessons.total === 0 || lessons.completed < lessons.total) {
+    return { ok: false as const, error: 'lessons_incomplete' };
+  }
 
   const questions = quiz.questions.map((question) => ({
     id: question.id,
@@ -255,7 +266,11 @@ export async function submitQuiz(user: { id: string; emailVerified: Date | null 
 
   await refreshEnrollment(user.id, quiz.courseId);
 
-  return { ok: true as const, ...result, badgeToken };
+  // Sent with the correction only: an explanation gives the answer away.
+  const explanations = Object.fromEntries(
+    quiz.questions.map((question) => [question.id, question.explanation]),
+  );
+  return { ok: true as const, ...result, explanations, badgeToken };
 }
 
 export async function getBadgeByToken(verifyToken: string) {

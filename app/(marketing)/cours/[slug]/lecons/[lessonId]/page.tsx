@@ -17,7 +17,7 @@ type Props = { params: Promise<{ slug: string; lessonId: string }> };
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug, lessonId } = await params;
   const lesson = await getLessonDetail(slug, lessonId);
-  return lesson ? { title: `${lesson.title} — ${lesson.course.title}` } : {};
+  return lesson ? { title: `${lesson.title} · ${lesson.course.title}` } : {};
 }
 
 export default async function LessonPage({ params }: Props) {

@@ -31,13 +31,12 @@ export default async function QuizPage({ params }: Props) {
   const questions = await prisma.question.findMany({
     where: { quizId: course.quiz.id },
     orderBy: { order: 'asc' },
-    select: { id: true, text: true, explanation: true, options: true },
+    select: { id: true, text: true, options: true },
   });
 
   const prepared = questions.map((question) => ({
     id: question.id,
     text: question.text,
-    explanation: question.explanation,
     options: shuffleWithSeed(
       parseOptions(question.options).map((option, index) => ({
         label: option.label,

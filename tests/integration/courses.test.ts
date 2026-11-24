@@ -108,6 +108,10 @@ describe('completion des lecons', () => {
 });
 
 describe('soumission du quiz', () => {
+  beforeEach(async () => {
+    for (const lesson of course.lessons) await completeLesson(user, lesson.id);
+  });
+
   function goodAnswers() {
     return [
       { questionId: course.quiz!.questions[0].id, optionIndex: 0 },
@@ -159,8 +163,37 @@ describe('soumission du quiz', () => {
     expect(await prisma.quizAttempt.count()).toBe(2);
   });
 
+  it('refuse le quiz tant que toutes les lecons ne sont pas lues', async () => {
+    const newcomer = await seedUser();
+    await completeLesson(newcomer, course.lessons[0].id);
+
+    expect(
+      await submitQuiz(newcomer, {
+        quizId: course.quiz!.id,
+        durationSeconds: 42,
+        answers: goodAnswers(),
+      }),
+    ).toEqual({ ok: false, error: 'lessons_incomplete' });
+    expect(await prisma.quizAttempt.count()).toBe(0);
+    expect(await prisma.badge.count()).toBe(0);
+  });
+
+  it('livre les explications avec la correction', async () => {
+    const [question] = course.quiz!.questions;
+    await prisma.question.update({
+      where: { id: question.id },
+      data: { explanation: 'Parce que.' },
+    });
+
+    const result = await submitQuiz(user, {
+      quizId: course.quiz!.id,
+      durationSeconds: 42,
+      answers: goodAnswers(),
+    });
+    expect(result.ok && result.explanations[question.id]).toBe('Parce que.');
+  });
+
   it('marque le cours termine quand toutes les lecons sont lues et le quiz reussi', async () => {
-    for (const lesson of course.lessons) await completeLesson(user, lesson.id);
     await submitQuiz(user, {
       quizId: course.quiz!.id,
       durationSeconds: 42,
@@ -172,6 +205,14 @@ describe('soumission du quiz', () => {
     });
     expect(enrollment.progress).toBe(100);
     expect(enrollment.completedAt).not.toBeNull();
+
+    await submitQuiz(user, {
+      quizId: course.quiz!.id,
+      durationSeconds: 10,
+      answers: goodAnswers(),
+    });
+    const again = await prisma.enrollment.findUniqueOrThrow({ where: { id: enrollment.id } });
+    expect(again.completedAt).toEqual(enrollment.completedAt);
   });
 
   it('refuse une charge utile invalide', async () => {

@@ -117,7 +117,7 @@ export default async function DashboardPage() {
             })}
           </Typography>
           <Typography sx={{ fontSize: '17px', color: 'text.secondary', maxWidth: '52ch' }}>
-            {t('greeting.orientation')}
+            {course ? t('greeting.orientation') : t('greeting.orientationEmpty')}
           </Typography>
         </Box>
       </Box>

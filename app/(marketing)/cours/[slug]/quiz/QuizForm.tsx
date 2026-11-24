@@ -13,7 +13,6 @@ import { mono, serif } from '../../../../_components/styles';
 type Question = {
   id: string;
   text: string;
-  explanation: string | null;
   options: { label: string; originalIndex: number }[];
 };
 
@@ -21,6 +20,7 @@ type Result = {
   score: number;
   passed: boolean;
   badgeToken: string | null;
+  explanations: Record<string, string | null>;
   corrections: { questionId: string; correctIndex: number; chosenIndex: number | null }[];
 };
 
@@ -191,9 +191,12 @@ export default function QuizForm({
               })}
             </Box>
 
-            {result && question.explanation ? (
-              <Typography sx={{ mt: 1.5, fontSize: '14px', color: 'text.secondary' }}>
-                {question.explanation}
+            {result?.explanations[question.id] ? (
+              <Typography
+                data-testid="quiz-explanation"
+                sx={{ mt: 1.5, fontSize: '14px', color: 'text.secondary' }}
+              >
+                {result.explanations[question.id]}
               </Typography>
             ) : null}
           </Box>
