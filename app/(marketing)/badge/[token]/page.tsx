@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
@@ -24,16 +25,7 @@ export default async function BadgePage({ params }: Props) {
   const format = await getFormatter();
   const badge = await getBadgeByToken(token);
 
-  if (!badge) {
-    return (
-      <Box component="main" sx={{ ...container, maxWidth: 640, py: { xs: 8, md: 12 } }}>
-        <Typography component="h1" sx={{ ...serif, fontSize: '28px', fontWeight: 500, mb: 1.5 }}>
-          {t('notFound')}
-        </Typography>
-        <Typography sx={{ color: 'text.secondary' }}>{t('notFoundBody')}</Typography>
-      </Box>
-    );
-  }
+  if (!badge) notFound();
 
   const holder = badge.user.name?.trim() || badge.user.email.split('@')[0];
   const verifyUrl = `${env.siteUrl}/badge/${badge.verifyToken}`;

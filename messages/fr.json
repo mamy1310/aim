@@ -569,9 +569,7 @@
     "issuedOn": "Délivrée le {date}",
     "disclaimer": "Cette attestation confirme l'achèvement du cours sur AIm. Elle ne constitue pas une certification professionnelle reconnue.",
     "addToLinkedIn": "Ajouter à LinkedIn",
-    "discover": "Découvrir AIm",
-    "notFound": "Attestation introuvable",
-    "notFoundBody": "Ce lien ne correspond à aucune attestation. Vérifie l'adresse ou demande un nouveau lien à son titulaire."
+    "discover": "Découvrir AIm"
   },
   "admin": {
     "meta": {
@@ -1009,5 +1007,17 @@
     "accept": "Tout accepter",
     "refuse": "Nécessaires uniquement",
     "more": "Politique cookies"
+  },
+  "errors": {
+    "notFound": {
+      "title": "Page introuvable",
+      "body": "Cette page n'existe pas ou n'est plus disponible.",
+      "cta": "Revenir à l'accueil"
+    },
+    "unexpected": {
+      "title": "Une erreur est survenue",
+      "body": "La page n'a pas pu s'afficher. Réessaie dans un instant.",
+      "cta": "Réessayer"
+    }
   }
 }
