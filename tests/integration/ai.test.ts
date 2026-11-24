@@ -1,7 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { APIError } from 'openai';
+
 import { prisma } from '@/lib/db';
 import { summarizeArticle, type Summarizer } from '@/lib/ai/summarize';
+
+const sentEmails: { to: string; subject: string; text: string }[] = [];
+
+vi.mock('@/lib/email/send', () => ({
+  sendEmail: vi.fn(async (message: { to: string; subject: string; text: string }) => {
+    sentEmails.push(message);
+  }),
+  sendBatch: vi.fn(async () => undefined),
+}));
 
 const ARTICLE = {
   id: 'article-1',
@@ -45,6 +56,7 @@ function provider(responses: (string | Error)[]): Summarizer & { calls: number }
 }
 
 beforeEach(() => {
+  sentEmails.length = 0;
   process.env.AI_SUMMARIZATION_ENABLED = 'true';
   process.env.AI_DAILY_COST_LIMIT_USD = '1';
 });
@@ -93,11 +105,17 @@ describe('resume d un article', () => {
   });
 
   it('laisse l article a retraiter en cas de panne reseau', async () => {
-    const fake = provider([new Error('502 Bad Gateway')]);
-    const outcome = await summarizeArticle(ARTICLE, 1, fake);
+    const fake = provider([new APIError(502, undefined, 'Bad Gateway', undefined)]);
+    const outcome = await summarizeArticle(ARTICLE, 2, fake);
 
     expect(outcome).toMatchObject({ status: 'retryable' });
-    expect(await prisma.aIGenerationLog.count()).toBe(0);
+    expect(await prisma.aIGenerationLog.findFirstOrThrow()).toMatchObject({
+      attemptNumber: 2,
+      success: false,
+      inputTokens: 0,
+      errorMessage: expect.stringContaining('Bad Gateway'),
+      metadata: { articleId: ARTICLE.id, httpStatus: 502 },
+    });
   });
 
   it('ne retente pas quand la langue est de mauvaise qualite', async () => {
@@ -122,11 +140,11 @@ describe('resume d un article', () => {
   it('remonte un article ecarte par le modele', async () => {
     const fake = provider([
       JSON.stringify({
-        titleLocalized: '',
-        summary: '',
-        whyItMatters: '',
-        category: 'OTHER',
-        level: 1,
+        titleLocalized: null,
+        summary: null,
+        whyItMatters: null,
+        category: null,
+        level: null,
         skipReason: 'contenu purement marketing',
       }),
     ]);
@@ -137,7 +155,7 @@ describe('resume d un article', () => {
     });
   });
 
-  it('bloque les generations quand le plafond de cout est atteint', async () => {
+  it('bloque les generations et alerte l admin quand le plafond de cout est atteint', async () => {
     process.env.AI_DAILY_COST_LIMIT_USD = '0.0000001';
     await prisma.aIGenerationLog.create({
       data: {
@@ -155,5 +173,8 @@ describe('resume d un article', () => {
     const fake = provider([VALID_JSON]);
     expect(await summarizeArticle(ARTICLE, 1, fake)).toEqual({ status: 'cost_limit_reached' });
     expect(fake.calls).toBe(0);
+    expect(sentEmails).toHaveLength(1);
+    expect(sentEmails[0].to).toBe(process.env.ADMIN_NOTIFICATION_EMAIL);
+    expect(sentEmails[0].text).toContain('0.50');
   });
 });

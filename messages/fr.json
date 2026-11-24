@@ -485,6 +485,14 @@
       "body": "Le dernier prélèvement de ton abonnement à la newsletter a échoué. Mets à jour ton moyen de paiement pour continuer à recevoir les envois.",
       "cta": "Gérer mon abonnement",
       "footer": "Si tu as déjà régularisé, tu peux ignorer ce message."
+    },
+    "costLimit": {
+      "subject": "Plafond de coût IA atteint",
+      "preheader": "Les résumés automatiques sont suspendus.",
+      "heading": "Plafond de coût IA atteint",
+      "body": "Les dernières 24 heures ont coûté {spent} $ pour un plafond de {limit} $. Les nouveaux résumés sont bloqués jusqu'à ce que le total redescende.",
+      "cta": "Voir les traces IA",
+      "footer": "Message automatique envoyé à l'administrateur d'AIm."
     }
   },
   "courses": {

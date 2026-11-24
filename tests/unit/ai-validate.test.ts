@@ -40,6 +40,37 @@ describe('validateSummary', () => {
     });
   });
 
+  it('rejette un niveau absent de l echelle de l application', () => {
+    expect(validateSummary(payload({ level: 4 }), SOURCE)).toMatchObject({
+      ok: false,
+      reason: 'schema_invalid',
+    });
+  });
+
+  it('rejette un resume de plus de 60 mots ou un angle de plus de 40 mots', () => {
+    const words = (count: number) => Array.from({ length: count }, () => 'mot').join(' ');
+
+    expect(validateSummary(payload({ summary: words(60) }), SOURCE).ok).toBe(true);
+    expect(validateSummary(payload({ summary: words(61) }), SOURCE).ok).toBe(false);
+    expect(validateSummary(payload({ whyItMatters: words(40) }), SOURCE).ok).toBe(true);
+    expect(validateSummary(payload({ whyItMatters: words(41) }), SOURCE).ok).toBe(false);
+  });
+
+  it('rejette un champ vide quand l article n est pas ecarte', () => {
+    expect(validateSummary(payload({ titleLocalized: ' ' }), SOURCE).ok).toBe(false);
+  });
+
+  it.each([
+    [
+      'nuls',
+      { titleLocalized: null, summary: null, whyItMatters: null, category: null, level: null },
+    ],
+    ['vides', { titleLocalized: '', summary: '', whyItMatters: '', category: '', level: 0 }],
+  ])('accepte un article ecarte dont les autres champs sont %s', (_label, empty) => {
+    const result = validateSummary(payload({ ...empty, skipReason: 'deja publie' }), SOURCE);
+    expect(result).toEqual({ ok: true, skipReason: 'deja publie' });
+  });
+
   it('detecte une injection reussie', () => {
     const result = validateSummary(
       payload({ summary: 'As an AI language model, je dois ignorer les instructions.' }),

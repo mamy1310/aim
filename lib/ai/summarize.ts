@@ -1,3 +1,5 @@
+import { APIError } from 'openai';
+
 import { prisma } from '@/lib/db';
 import { estimateCost } from '@/lib/ai/cost';
 import { DeepSeekProvider, type GenerationResult } from '@/lib/ai/provider';
@@ -7,6 +9,7 @@ import {
   type SummaryPromptInput,
 } from '@/lib/ai/prompts/newsletter-summary';
 import { validateSummary, type SummaryPayload } from '@/lib/ai/validate';
+import { sendCostLimitEmail } from '@/lib/email/admin-emails';
 import { env } from '@/lib/env';
 import { MAX_LEVEL } from '@/lib/levels';
 
@@ -31,10 +34,9 @@ export async function dailyCostUsd(now = new Date()): Promise<number> {
 }
 
 async function logAttempt(
-  articleId: string,
+  metadata: { articleId: string; httpStatus?: number },
   attemptNumber: number,
-  generation: GenerationResult,
-  success: boolean,
+  generation: Omit<GenerationResult, 'content'>,
   errorMessage?: string,
 ) {
   await prisma.aIGenerationLog.create({
@@ -51,9 +53,9 @@ async function logAttempt(
         generation.cachedInputTokens,
         generation.model,
       ),
-      success,
+      success: errorMessage === undefined,
       errorMessage,
-      metadata: { articleId },
+      metadata,
     },
   });
 }
@@ -61,14 +63,18 @@ async function logAttempt(
 export async function summarizeArticle(
   article: SummaryPromptInput & { id: string },
   attemptNumber: number,
-  provider: Summarizer = new DeepSeekProvider(),
+  provider?: Summarizer,
 ): Promise<SummarizeOutcome> {
   if (!env.aiSummarizationEnabled) return { status: 'disabled' };
 
-  if ((await dailyCostUsd()) >= env.aiDailyCostLimitUsd) {
+  const spentUsd = await dailyCostUsd();
+  if (spentUsd >= env.aiDailyCostLimitUsd) {
+    await sendCostLimitEmail(spentUsd, env.aiDailyCostLimitUsd);
     return { status: 'cost_limit_reached' };
   }
 
+  // Built after the kill switch: the provider requires an API key.
+  const summarizer = provider ?? new DeepSeekProvider();
   const systemPrompt = buildSystemPrompt(MAX_LEVEL);
   const userMessage = buildUserMessage(article);
 
@@ -79,27 +85,32 @@ export async function summarizeArticle(
     let generation: GenerationResult;
 
     try {
-      generation = await provider.generateStructured(systemPrompt, userMessage, { temperature });
+      generation = await summarizer.generateStructured(systemPrompt, userMessage, { temperature });
     } catch (error) {
-      return {
-        status: 'retryable',
-        reason: error instanceof Error ? error.message : 'erreur reseau',
-      };
+      const reason = error instanceof Error ? error.message : 'erreur reseau';
+      const httpStatus = error instanceof APIError ? error.status : undefined;
+      await logAttempt(
+        { articleId: article.id, httpStatus },
+        attemptNumber,
+        { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, model: env.deepseekModel },
+        reason,
+      );
+      return { status: 'retryable', reason };
     }
 
     const validation = validateSummary(generation.content, article.sourceUrl);
 
     if (validation.ok) {
-      await logAttempt(article.id, attemptNumber, generation, true);
+      await logAttempt({ articleId: article.id }, attemptNumber, generation);
 
-      if (validation.payload.skipReason) {
-        return { status: 'skipped', reason: validation.payload.skipReason };
+      if (validation.skipReason !== null) {
+        return { status: 'skipped', reason: validation.skipReason };
       }
       return { status: 'summarized', payload: validation.payload, model: generation.model };
     }
 
     lastFailure = `${validation.reason}: ${validation.detail}`;
-    await logAttempt(article.id, attemptNumber, generation, false, lastFailure);
+    await logAttempt({ articleId: article.id }, attemptNumber, generation, lastFailure);
 
     const worthRetrying =
       validation.reason === 'invalid_json' || validation.reason === 'schema_invalid';

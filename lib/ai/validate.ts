@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { extractUrls, stripForeignUrls } from '@/lib/ai/sanitize';
+import { MAX_LEVEL } from '@/lib/levels';
 
 export const SUMMARY_CATEGORIES = [
   'MODEL_RELEASE',
@@ -11,13 +12,22 @@ export const SUMMARY_CATEGORIES = [
   'OTHER',
 ] as const;
 
+const maxWords = (limit: number) =>
+  z
+    .string()
+    .trim()
+    .min(1)
+    .refine((text) => text.split(/\s+/).length <= limit, { message: `plus de ${limit} mots` });
+
+// A skipped article comes with the other fields empty or null.
+const skipSchema = z.object({ skipReason: z.string().trim().min(1) });
+
 export const summarySchema = z.object({
-  titleLocalized: z.string().trim().max(80),
-  summary: z.string().trim(),
-  whyItMatters: z.string().trim(),
+  titleLocalized: z.string().trim().min(1).max(80),
+  summary: maxWords(60),
+  whyItMatters: maxWords(40),
   category: z.enum(SUMMARY_CATEGORIES),
-  level: z.number().int().min(1),
-  skipReason: z.string().trim().min(1).nullable().optional(),
+  level: z.number().int().min(1).max(MAX_LEVEL),
 });
 
 export type SummaryPayload = z.infer<typeof summarySchema>;
@@ -90,7 +100,8 @@ export function findInjectionMarkers(text: string, allowedUrl: string): string[]
 }
 
 export type ValidationOutcome =
-  | { ok: true; payload: SummaryPayload }
+  | { ok: true; skipReason: null; payload: SummaryPayload }
+  | { ok: true; skipReason: string }
   | {
       ok: false;
       reason: 'invalid_json' | 'schema_invalid' | 'injection_suspected' | 'language_quality_low';
@@ -107,14 +118,15 @@ export function validateSummary(raw: string, sourceUrl: string): ValidationOutco
     return { ok: false, reason: 'invalid_json', detail: 'la reponse n est pas du JSON' };
   }
 
+  const skip = skipSchema.safeParse(parsedJson);
+  if (skip.success) return { ok: true, skipReason: skip.data.skipReason };
+
   const parsed = summarySchema.safeParse(parsedJson);
   if (!parsed.success) {
     return { ok: false, reason: 'schema_invalid', detail: parsed.error.issues[0]?.message ?? '' };
   }
 
   const payload = parsed.data;
-  if (payload.skipReason) return { ok: true, payload };
-
   const text = [payload.titleLocalized, payload.summary, payload.whyItMatters].join(' ');
 
   const injection = findInjectionMarkers(text, sourceUrl);
@@ -129,6 +141,7 @@ export function validateSummary(raw: string, sourceUrl: string): ValidationOutco
 
   return {
     ok: true,
+    skipReason: null,
     payload: {
       ...payload,
       titleLocalized: stripForeignUrls(payload.titleLocalized, sourceUrl),
