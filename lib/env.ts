@@ -53,6 +53,9 @@ export const env = {
   get aiDailyCostLimitUsd() {
     return Number(optional('AI_DAILY_COST_LIMIT_USD', '1'));
   },
+  get rssBaseUrl() {
+    return process.env.RSS_BASE_URL || undefined;
+  },
   get autoSendDelayHours() {
     return Number(optional('AUTO_SEND_DELAY_HOURS', '5'));
   },

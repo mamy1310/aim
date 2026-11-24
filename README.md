@@ -22,21 +22,52 @@ pnpm db:seed
 pnpm dev
 ```
 
+L'application démarre sur http://localhost:3000 sans aucune clé d'API réelle. Comptes du seed :
+`admin@aim.local` et `etudiant@aim.local`, mot de passe `motdepasse1`.
+
+### Services simulés
+
+`pnpm dev` lance aussi un simulateur sur http://localhost:4010 (dossier `mocks/`). L'application
+appelle les vrais SDK ; seules les adresses changent, dans `.env.development`, que Next.js ne lit
+jamais pour un build de production.
+
+| Service        | Simulation                                                                 |
+| -------------- | -------------------------------------------------------------------------- |
+| Stripe         | API validée par stripe-mock, pages de paiement et portail, webhooks signés |
+| Resend         | boîte de réception : chaque e-mail envoyé se lit sur la page d'accueil     |
+| DeepSeek       | réponse JSON préparée pour chaque article de démonstration                 |
+| Flux RSS       | articles fictifs, renouvelés chaque jour                                   |
+| GitHub Actions | un bouton par tâche planifiée                                              |
+| Google OAuth   | désactivé tant que `GOOGLE_CLIENT_ID` est vide                             |
+
+### Dérouler une démonstration
+
+1. `pnpm db:reset` pour repartir d'une base propre (demande confirmation, efface la base locale).
+2. Apprenant : créer un compte, ouvrir l'e-mail de confirmation dans le simulateur, suivre un cours,
+   passer le quiz, afficher le badge.
+3. Abonnement : page La Quotidienne, « M'abonner », « Payer 2,99 € », puis confirmer l'abonnement
+   depuis l'e-mail reçu. Le portail permet de faire échouer un prélèvement ou de résilier.
+4. Newsletter : dans le simulateur, lancer `newsletter-fetch`, `newsletter-summarize` puis
+   `newsletter-build`. L'e-mail « Brouillon de newsletter à valider » mène à l'éditeur : relire,
+   « Valider et envoyer », puis lire l'édition dans la boîte de réception.
+5. Envoi automatique : démarrer avec `AUTO_SEND_DELAY_HOURS=0 pnpm dev`, puis lancer
+   `newsletter-autosend` après `newsletter-build`.
+
+Un seul résumé est produit par jour (UTC) : pour rejouer l'étape 4 le même jour, relancer
+`pnpm db:reset`.
+
+### Tests
+
 Les tests d'intégration utilisent une base jetable séparée, démarrée par `pnpm test:integration`.
-Les tests de bout en bout ont besoin de `stripe-mock` pour le parcours de paiement ; sans lui, ce
-scénario est ignoré et les autres tournent normalement.
-
-L'application démarre sur http://localhost:3000 sans aucune clé d'API réelle : les valeurs de
-`.env` sont factices et tous les services tiers sont simulés (stripe-mock, mocks Resend et
-DeepSeek dans les tests). Les générations IA sont coupées par `AI_SUMMARIZATION_ENABLED=false`.
-
-Comptes du seed : `admin@aim.local` et `etudiant@aim.local`, mot de passe `motdepasse1`.
+Les tests de bout en bout tournent sur un build de production avec `stripe-mock`, sans simulateur,
+et écrivent dans la base locale.
 
 ## Commandes
 
 | Commande                              | Rôle                                                                   |
 | ------------------------------------- | ---------------------------------------------------------------------- |
-| `pnpm dev`                            | serveur de développement                                               |
+| `pnpm dev`                            | serveur de développement et services simulés                           |
+| `pnpm mocks`                          | services simulés seuls                                                 |
 | `pnpm build` / `pnpm start`           | build et serveur de production                                         |
 | `pnpm lint` / `pnpm lint:fix`         | ESLint                                                                 |
 | `pnpm typecheck`                      | `tsc --noEmit`                                                         |
@@ -47,6 +78,7 @@ Comptes du seed : `admin@aim.local` et `etudiant@aim.local`, mot de passe `motde
 | `pnpm db:migrate` / `pnpm db:deploy`  | migrations Prisma                                                      |
 | `pnpm db:generate` / `pnpm db:studio` | client Prisma et Prisma Studio                                         |
 | `pnpm db:seed` / `pnpm db:test:seed`  | données de départ                                                      |
+| `pnpm db:reset`                       | remet la base locale à zéro, avec confirmation                         |
 | `pnpm verify`                         | lint + typecheck + tests unitaires + build                             |
 
 ## Structure
@@ -54,6 +86,7 @@ Comptes du seed : `admin@aim.local` et `etudiant@aim.local`, mot de passe `motde
 ```
 app/          routes App Router : (marketing), (auth), (app), api
 lib/          logique métier testable : db, ai, newsletter, auth, stripe
+mocks/        simulateur local des services externes
 prisma/       schéma, migrations, seed
 messages/     traductions next-intl (fr)
 tests/        unit, integration, e2e
@@ -62,8 +95,8 @@ tests/        unit, integration, e2e
 
 ## Environnements
 
-`.env` contient les valeurs de développement (factices, versionnées). `.env.test` sert aux tests
-d'intégration. `.env.example` liste les variables à renseigner en préproduction et en production.
+`.env` contient les valeurs de développement (factices, versionnées). `.env.development` branche le
+simulateur pour `pnpm dev` seulement. `.env.test` sert aux tests d'intégration. `.env.example` liste les variables à renseigner en préproduction et en production.
 
 ## Déploiement
 

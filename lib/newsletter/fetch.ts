@@ -2,6 +2,7 @@ import Parser from 'rss-parser';
 
 import { prisma } from '@/lib/db';
 import { sanitizeSourceContent } from '@/lib/ai/sanitize';
+import { env } from '@/lib/env';
 
 export const MAX_ARTICLE_AGE_DAYS = 14;
 
@@ -20,7 +21,7 @@ export type FeedReader = (url: string) => Promise<FeedItem[]>;
 const parser = new Parser<unknown, FeedItem>();
 
 const defaultReader: FeedReader = async (url) => {
-  const feed = await parser.parseURL(url);
+  const feed = await parser.parseURL(env.rssBaseUrl ? `${env.rssBaseUrl}/${url}` : url);
   return feed.items ?? [];
 };
 
