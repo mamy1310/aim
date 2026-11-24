@@ -132,7 +132,8 @@
       "dashboard": "Tableau de bord",
       "courses": "Cours",
       "badges": "Mes badges",
-      "newsletter": "La Quotidienne"
+      "newsletter": "La Quotidienne",
+      "admin": "Administration"
     },
     "account": {
       "open": "Mon compte"

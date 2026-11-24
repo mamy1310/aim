@@ -24,6 +24,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         { label: t('nav.courses'), href: '/cours' },
         { label: t('nav.badges'), href: '/dashboard#mes-badges' },
         { label: t('nav.newsletter'), href: '/dashboard#newsletter' },
+        ...(user.role === 'ADMIN' ? [{ label: t('nav.admin'), href: '/admin' }] : []),
       ]}
     />
   );
