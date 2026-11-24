@@ -19,7 +19,7 @@ import { PASSWORD_MIN_LENGTH } from '@/lib/auth/schemas';
 import { updateMaxLevelAction } from '@/lib/newsletter/actions';
 import { deleteAccountAction } from '@/lib/account/actions';
 import { runAction } from '@/lib/client-action';
-import { MAX_LEVEL } from '@/lib/levels';
+import { MAX_LEVEL, levelKey } from '@/lib/levels';
 
 import {
   AlertTriangleIcon,
@@ -121,7 +121,7 @@ function LabelledInput({
 }) {
   const id = useId();
   return (
-    <Box sx={{ display: 'grid', gap: 0.875 }}>
+    <Box sx={{ display: 'grid', gap: 0.875, alignContent: 'start' }}>
       <Box
         component="label"
         htmlFor={id}
@@ -302,6 +302,7 @@ function ProfilePanel({
   onToast: (m: string) => void;
 }) {
   const t = useTranslations('account.profile');
+  const tc = useTranslations('common');
   const [name, setName] = useState(user.fullName);
   const [email, setEmail] = useState(user.email);
   const [base, setBase] = useState({ name: user.fullName, email: user.email });
@@ -401,7 +402,7 @@ function ProfilePanel({
                   <option value="all">{t('maxLevelAll')}</option>
                   {Array.from({ length: MAX_LEVEL }, (_, index) => index + 1).map((level) => (
                     <option key={level} value={level}>
-                      {level}
+                      {tc(levelKey(level))}
                     </option>
                   ))}
                 </Box>
@@ -746,7 +747,7 @@ function DeleteModal({
             >
               {t.rich('step1Export', {
                 link: (chunks) => (
-                  <Link href="#" underline="none" onClick={(e) => e.preventDefault()}>
+                  <Link href="/api/account/export" underline="none">
                     {chunks}
                   </Link>
                 ),
