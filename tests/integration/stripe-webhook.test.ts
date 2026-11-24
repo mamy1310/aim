@@ -5,6 +5,9 @@ import { prisma } from '@/lib/db';
 import { handleStripeEvent } from '@/lib/stripe/webhook';
 import { confirmSubscription, unsubscribe } from '@/lib/newsletter/subscription';
 import { canReceiveNewsletter } from '@/lib/newsletter/recipients';
+import { getNewsletterState } from '@/lib/newsletter/state';
+
+import { signStripeEvent, stripeEvent } from '../fixtures/stripe/events';
 
 const sentEmails: { to: string | string[]; subject: string; text: string }[] = [];
 
@@ -17,35 +20,7 @@ vi.mock('@/lib/email/send', () => ({
 
 const CUSTOMER = 'cus_test_1';
 const SUBSCRIPTION = 'sub_test_1';
-const PRICE = 'price_test_newsletter';
-const PERIOD_START = 1_780_000_000;
 const PERIOD_END = 1_782_600_000;
-
-function subscriptionEvent(type: string, overrides: Record<string, unknown> = {}) {
-  return {
-    id: `evt_${type}`,
-    type,
-    data: {
-      object: {
-        id: SUBSCRIPTION,
-        customer: CUSTOMER,
-        status: 'active',
-        cancel_at_period_end: false,
-        start_date: PERIOD_START,
-        items: {
-          data: [
-            {
-              price: { id: PRICE },
-              current_period_start: PERIOD_START,
-              current_period_end: PERIOD_END,
-            },
-          ],
-        },
-        ...overrides,
-      },
-    },
-  } as unknown as Stripe.Event;
-}
 
 async function seedUser(withCustomer = true) {
   return prisma.user.create({
@@ -65,11 +40,11 @@ beforeEach(() => {
 describe('signature du webhook', () => {
   it('accepte une charge utile signee localement et refuse une signature invalide', () => {
     const stripe = new Stripe('sk_test_fake');
-    const payload = JSON.stringify({ id: 'evt_1', type: 'ping', data: { object: {} } });
     const secret = 'whsec_test_fake_secret';
+    const event = stripeEvent('invoice.payment_failed');
 
-    const header = stripe.webhooks.generateTestHeaderString({ payload, secret });
-    expect(stripe.webhooks.constructEvent(payload, header, secret).id).toBe('evt_1');
+    const { payload, signature } = signStripeEvent(event, secret);
+    expect(stripe.webhooks.constructEvent(payload, signature, secret).id).toBe(event.id);
 
     expect(() => stripe.webhooks.constructEvent(payload, 't=1,v1=faux', secret)).toThrow();
   });
@@ -79,11 +54,9 @@ describe('cycle de vie de l abonnement', () => {
   it('lie le client Stripe au compte a la fin du checkout', async () => {
     const user = await seedUser(false);
 
-    const outcome = await handleStripeEvent({
-      id: 'evt_checkout',
-      type: 'checkout.session.completed',
-      data: { object: { customer: CUSTOMER, client_reference_id: user.id } },
-    } as unknown as Stripe.Event);
+    const outcome = await handleStripeEvent(
+      stripeEvent('checkout.session.completed', { client_reference_id: user.id }),
+    );
 
     expect(outcome.handled).toBe(true);
     const updated = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
@@ -93,7 +66,7 @@ describe('cycle de vie de l abonnement', () => {
   it('cree l abonnement, le double opt-in et envoie l email de confirmation', async () => {
     const user = await seedUser();
 
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
 
     const subscription = await prisma.stripeSubscription.findUniqueOrThrow({
       where: { stripeSubscriptionId: SUBSCRIPTION },
@@ -112,7 +85,7 @@ describe('cycle de vie de l abonnement', () => {
 
   it('reste identique quand Stripe rejoue le meme evenement', async () => {
     await seedUser();
-    const event = subscriptionEvent('customer.subscription.created');
+    const event = stripeEvent('customer.subscription.created');
 
     await handleStripeEvent(event);
     await handleStripeEvent(event);
@@ -124,9 +97,9 @@ describe('cycle de vie de l abonnement', () => {
 
   it('met a jour le statut et la periode', async () => {
     await seedUser();
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
     await handleStripeEvent(
-      subscriptionEvent('customer.subscription.updated', {
+      stripeEvent('customer.subscription.updated', {
         status: 'past_due',
         cancel_at_period_end: true,
       }),
@@ -141,8 +114,8 @@ describe('cycle de vie de l abonnement', () => {
 
   it('annule l abonnement supprime', async () => {
     await seedUser();
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
-    await handleStripeEvent(subscriptionEvent('customer.subscription.deleted'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.deleted'));
 
     const subscription = await prisma.stripeSubscription.findUniqueOrThrow({
       where: { stripeSubscriptionId: SUBSCRIPTION },
@@ -152,19 +125,10 @@ describe('cycle de vie de l abonnement', () => {
 
   it('passe en impaye et previent l utilisateur', async () => {
     const user = await seedUser();
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
     sentEmails.length = 0;
 
-    await handleStripeEvent({
-      id: 'evt_failed',
-      type: 'invoice.payment_failed',
-      data: {
-        object: {
-          parent: { subscription_details: { subscription: SUBSCRIPTION } },
-          lines: { data: [] },
-        },
-      },
-    } as unknown as Stripe.Event);
+    await handleStripeEvent(stripeEvent('invoice.payment_failed'));
 
     const subscription = await prisma.stripeSubscription.findUniqueOrThrow({
       where: { stripeSubscriptionId: SUBSCRIPTION },
@@ -175,29 +139,32 @@ describe('cycle de vie de l abonnement', () => {
 
   it('prolonge la periode couverte apres un paiement reussi', async () => {
     await seedUser();
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
 
-    const nextEnd = PERIOD_END + 2_600_000;
-    await handleStripeEvent({
-      id: 'evt_paid',
-      type: 'invoice.payment_succeeded',
-      data: {
-        object: {
-          parent: { subscription_details: { subscription: SUBSCRIPTION } },
-          lines: { data: [{ period: { start: PERIOD_END, end: nextEnd } }] },
-        },
-      },
-    } as unknown as Stripe.Event);
+    await handleStripeEvent(stripeEvent('invoice.payment_succeeded'));
 
     const subscription = await prisma.stripeSubscription.findUniqueOrThrow({
       where: { stripeSubscriptionId: SUBSCRIPTION },
     });
-    expect(subscription.currentPeriodEnd.getTime()).toBe(nextEnd * 1000);
+    expect(subscription.currentPeriodStart.getTime()).toBe(PERIOD_END * 1000);
+    expect(subscription.currentPeriodEnd.getTime()).toBeGreaterThan(PERIOD_END * 1000);
     expect(subscription.status).toBe('active');
   });
 
+  it('ne reactive pas un abonnement termine quand une derniere facture est reglee', async () => {
+    await seedUser();
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.deleted'));
+    await handleStripeEvent(stripeEvent('invoice.payment_succeeded'));
+
+    const subscription = await prisma.stripeSubscription.findUniqueOrThrow({
+      where: { stripeSubscriptionId: SUBSCRIPTION },
+    });
+    expect(subscription.status).toBe('canceled');
+  });
+
   it('ignore un evenement dont le client est inconnu', async () => {
-    const outcome = await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    const outcome = await handleStripeEvent(stripeEvent('customer.subscription.created'));
     expect(outcome.handled).toBe(false);
     expect(await prisma.stripeSubscription.count()).toBe(0);
   });
@@ -206,7 +173,7 @@ describe('cycle de vie de l abonnement', () => {
 describe('double opt-in et desabonnement', () => {
   it('ne rend eligible qu apres confirmation', async () => {
     const user = await seedUser();
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
 
     expect(await canReceiveNewsletter(user.id)).toBe(false);
 
@@ -219,7 +186,7 @@ describe('double opt-in et desabonnement', () => {
 
   it('arrete les envois sans toucher a l abonnement Stripe', async () => {
     const user = await seedUser();
-    await handleStripeEvent(subscriptionEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
     const token = (
       await prisma.newsletterSubscription.findUniqueOrThrow({ where: { userId: user.id } })
     ).confirmToken;
@@ -232,6 +199,74 @@ describe('double opt-in et desabonnement', () => {
       where: { stripeSubscriptionId: SUBSCRIPTION },
     });
     expect(subscription.status).toBe('active');
+  });
+
+  it('relance le double opt-in quand un desabonne se reabonne', async () => {
+    const user = await seedUser();
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
+    const before = await prisma.newsletterSubscription.findUniqueOrThrow({
+      where: { userId: user.id },
+    });
+    await confirmSubscription(before.confirmToken);
+    await unsubscribe(before.confirmToken);
+    sentEmails.length = 0;
+
+    const inOneHour = Math.floor(Date.now() / 1000) + 3600;
+    await handleStripeEvent(
+      stripeEvent('customer.subscription.created', { id: 'sub_test_2' }, { created: inOneHour }),
+    );
+
+    const after = await prisma.newsletterSubscription.findUniqueOrThrow({
+      where: { userId: user.id },
+    });
+    expect(after).toMatchObject({ confirmed: false, confirmedAt: null, unsubscribedAt: null });
+    expect(after.confirmToken).not.toBe(before.confirmToken);
+    expect(sentEmails).toHaveLength(1);
+
+    await confirmSubscription(after.confirmToken);
+    expect(await canReceiveNewsletter(user.id)).toBe(true);
+  });
+
+  it('ignore l ancien evenement rejoue apres un desabonnement', async () => {
+    const user = await seedUser();
+    const event = stripeEvent('customer.subscription.created');
+    await handleStripeEvent(event);
+    const { confirmToken } = await prisma.newsletterSubscription.findUniqueOrThrow({
+      where: { userId: user.id },
+    });
+    await unsubscribe(confirmToken);
+    sentEmails.length = 0;
+
+    await handleStripeEvent(event);
+
+    expect(await getNewsletterState(user.id)).toBe('unsubscribed');
+    expect(sentEmails).toHaveLength(0);
+  });
+
+  it('decrit chaque etape de l abonnement', async () => {
+    const user = await seedUser();
+    expect(await getNewsletterState(user.id)).toBe('none');
+
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
+    expect(await getNewsletterState(user.id)).toBe('waitingConfirmation');
+
+    const { confirmToken } = await prisma.newsletterSubscription.findUniqueOrThrow({
+      where: { userId: user.id },
+    });
+    await confirmSubscription(confirmToken);
+    expect(await getNewsletterState(user.id)).toBe('receiving');
+
+    await handleStripeEvent(stripeEvent('invoice.payment_failed'));
+    expect(await getNewsletterState(user.id)).toBe('paymentIssue');
+
+    await handleStripeEvent(stripeEvent('invoice.payment_succeeded'));
+    expect(await getNewsletterState(user.id)).toBe('receiving');
+
+    await unsubscribe(confirmToken);
+    expect(await getNewsletterState(user.id)).toBe('unsubscribed');
+
+    await handleStripeEvent(stripeEvent('customer.subscription.deleted'));
+    expect(await getNewsletterState(user.id)).toBe('none');
   });
 
   it('refuse un jeton inconnu', async () => {

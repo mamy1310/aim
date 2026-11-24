@@ -1,0 +1,31 @@
+{
+  "id": "evt_invoice.payment_succeeded",
+  "object": "event",
+  "type": "invoice.payment_succeeded",
+  "created": 1780000000,
+  "data": {
+    "object": {
+      "id": "in_test_1",
+      "object": "invoice",
+      "customer": "cus_test_1",
+      "status": "paid",
+      "parent": {
+        "type": "subscription_details",
+        "subscription_details": {
+          "subscription": "sub_test_1"
+        }
+      },
+      "lines": {
+        "object": "list",
+        "data": [
+          {
+            "period": {
+              "start": 1782600000,
+              "end": 1785200000
+            }
+          }
+        ]
+      }
+    }
+  }
+}
