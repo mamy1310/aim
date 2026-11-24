@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
 import { SESSION_COOKIE, newSessionExpiry, sessionCookieOptions } from '@/lib/auth/session-cookie';
+import { contentSecurityPolicy } from '@/lib/csp';
 
 const PROTECTED_PATH = /^\/(dashboard|account|admin)(\/|$)/;
 
@@ -16,7 +17,16 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
-  const response = NextResponse.next();
+  const nonce = btoa(crypto.randomUUID());
+  const csp = contentSecurityPolicy(nonce);
+
+  // Next.js reads the nonce from the request header.
+  const headers = new Headers(request.headers);
+  headers.set('x-nonce', nonce);
+  headers.set('content-security-policy', csp);
+
+  const response = NextResponse.next({ request: { headers } });
+  response.headers.set('content-security-policy', csp);
 
   // Page loads only: a parallel request could overwrite the cookie of a login in progress.
   const isPageLoad =
