@@ -37,6 +37,7 @@ export function AuthSubmit({
   return (
     <Button
       type="submit"
+      data-testid="auth-submit"
       variant="contained"
       fullWidth
       disabled={loading}

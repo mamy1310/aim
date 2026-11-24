@@ -48,6 +48,7 @@ export default function NewsletterCta({ state }: { state: CtaState }) {
   return (
     <Box sx={{ display: 'grid', gap: 1, justifyItems: 'flex-start' }}>
       <Button
+        data-testid="newsletter-subscribe"
         variant="contained"
         size="large"
         disabled={pending}

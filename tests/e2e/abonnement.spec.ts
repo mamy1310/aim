@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
-import Stripe from 'stripe';
 
+import { signStripeEvent, stripeEvent } from '../fixtures/stripe/events';
 import { createVerifiedUser, prisma, uniqueEmail } from './fixtures';
 import { signIn } from './utils';
 
@@ -15,38 +15,31 @@ test.describe('parcours abonnement', () => {
 
     await signIn(page, email);
     await page.goto('/newsletter');
-    await expect(page.getByRole('button', { name: /m abonner|m'abonner/i })).toBeVisible();
+    await expect(page.getByTestId('newsletter-subscribe')).toBeVisible();
 
-    // Stripe's hosted page is out of scope, so inject the signed event directly.
+    await page.route('https://checkout.stripe.com/**', (route) =>
+      route.fulfill({ body: 'Stripe' }),
+    );
+    await page.getByTestId('newsletter-subscribe').click();
+    await page.waitForURL('https://checkout.stripe.com/**');
+
     const now = Math.floor(Date.now() / 1000);
-    const payload = JSON.stringify({
-      id: `evt_e2e_${user.id}`,
-      object: 'event',
-      type: 'customer.subscription.created',
-      data: {
-        object: {
-          id: `sub_e2e_${user.id}`,
-          customer: customerId,
-          status: 'active',
-          cancel_at_period_end: false,
-          start_date: now,
-          items: {
-            data: [
-              {
-                price: { id: 'price_e2e' },
-                current_period_start: now,
-                current_period_end: now + 2_600_000,
-              },
-            ],
-          },
+    const { payload, signature } = signStripeEvent(
+      stripeEvent('customer.subscription.created', {
+        id: `sub_e2e_${user.id}`,
+        customer: customerId,
+        items: {
+          data: [
+            {
+              price: { id: 'price_e2e' },
+              current_period_start: now,
+              current_period_end: now + 2_600_000,
+            },
+          ],
         },
-      },
-    });
-
-    const signature = new Stripe('sk_test_fake').webhooks.generateTestHeaderString({
-      payload,
-      secret: WEBHOOK_SECRET,
-    });
+      }),
+      WEBHOOK_SECRET,
+    );
 
     const response = await request.post('/api/stripe/webhook', {
       headers: { 'stripe-signature': signature, 'content-type': 'application/json' },
@@ -60,10 +53,22 @@ test.describe('parcours abonnement', () => {
     expect(subscription.confirmed).toBe(false);
 
     await page.goto('/account/billing');
-    await expect(page.getByText(/actif/i).first()).toBeVisible();
+    await expect(page.getByTestId('subscription-status-active')).toBeVisible();
+    await expect(page.getByTestId('newsletter-state-waitingConfirmation')).toBeVisible();
+    await expect(page.getByTestId('billing-subscribe')).toHaveCount(0);
+
+    expect((await page.request.post('/api/stripe/checkout')).status()).toBe(409);
 
     await page.goto(`/api/newsletter/confirm/${subscription.confirmToken}`);
     await expect(page).toHaveURL(/confirmation=ok/);
+    await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
+
+    await page.goto('/dashboard');
+    await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
+
+    await page.goto('/account');
+    await page.getByTestId('account-billing').click();
+    await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
 
     await prisma.user.deleteMany({ where: { email } });
   });
@@ -92,15 +97,7 @@ test.describe('parcours abonnement', () => {
     const user = await createVerifiedUser(email);
     await prisma.user.update({ where: { id: user.id }, data: { emailVerified: null } });
 
-    await page.goto('/login');
-    await page.locator('input[type="email"]').fill(email);
-    await page.locator('input[type="password"]').first().fill('motdepasse1');
-    await page
-      .getByRole('button', { name: /se connecter/i })
-      .first()
-      .click();
-    await page.waitForURL('**/dashboard');
-
+    await signIn(page, email);
     const response = await page.request.post('/api/stripe/checkout');
     expect(response.status()).toBe(403);
 

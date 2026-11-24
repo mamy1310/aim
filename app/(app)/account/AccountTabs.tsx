@@ -188,6 +188,7 @@ export default function AccountTabs({
             return (
               <Box
                 key={it.key}
+                data-testid={`account-tab-${it.key}`}
                 component="button"
                 role="tab"
                 type="button"
@@ -598,6 +599,7 @@ function DataPanel({ onToast }: { onToast: (m: string) => void }) {
           body={t('deleteRowBody')}
           action={
             <Button
+              data-testid="account-delete"
               size="small"
               variant="outlined"
               sx={dangerGhostSx}
@@ -788,6 +790,7 @@ function DeleteModal({
               </Box>
               <OutlinedInput
                 id="del-confirm"
+                slotProps={{ input: { 'data-testid': 'delete-phrase' } }}
                 value={confirmText}
                 onChange={(e) => setConfirmText(e.target.value)}
                 placeholder={phrase}
@@ -823,11 +826,18 @@ function DeleteModal({
           {t('cancel')}
         </Button>
         {step === 1 ? (
-          <Button size="small" variant="contained" sx={dangerSolidSx} onClick={() => setStep(2)}>
+          <Button
+            data-testid="delete-continue"
+            size="small"
+            variant="contained"
+            sx={dangerSolidSx}
+            onClick={() => setStep(2)}
+          >
             {t('continue')}
           </Button>
         ) : (
           <Button
+            data-testid="delete-confirm"
             size="small"
             variant="contained"
             sx={dangerSolidSx}

@@ -43,6 +43,7 @@ type FieldProps = {
   error?: boolean;
   message?: string;
   messageError?: boolean;
+  testId?: string;
   labelRight?: ReactNode;
   inputMode?: 'email' | 'text';
   children?: ReactNode;
@@ -58,6 +59,7 @@ export function Field({
   error,
   message,
   messageError,
+  testId,
   labelRight,
   children,
 }: FieldProps) {
@@ -76,6 +78,7 @@ export function Field({
         placeholder={placeholder}
         autoComplete={autoComplete}
         error={error}
+        slotProps={{ input: { 'data-testid': testId } }}
         fullWidth
         sx={inputSx}
       />
@@ -94,6 +97,7 @@ type PasswordFieldProps = {
   error?: boolean;
   message?: string;
   messageError?: boolean;
+  testId?: string;
   labelRight?: ReactNode;
   children?: ReactNode;
 };
@@ -107,6 +111,7 @@ export function PasswordField({
   error,
   message,
   messageError,
+  testId,
   labelRight,
   children,
 }: PasswordFieldProps) {
@@ -128,6 +133,7 @@ export function PasswordField({
         placeholder={placeholder}
         autoComplete={autoComplete}
         error={error}
+        slotProps={{ input: { 'data-testid': testId } }}
         fullWidth
         sx={inputSx}
         endAdornment={

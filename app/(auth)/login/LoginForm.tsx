@@ -105,6 +105,7 @@ export default function LoginForm({
 
       <Field
         label={tc('email')}
+        testId="auth-email"
         type="email"
         autoComplete="email"
         placeholder={tc('emailPlaceholder')}
@@ -121,6 +122,7 @@ export default function LoginForm({
 
       <PasswordField
         label={t('password')}
+        testId="auth-password"
         autoComplete="current-password"
         placeholder={t('passwordPlaceholder')}
         value={password}

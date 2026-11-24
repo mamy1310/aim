@@ -48,7 +48,7 @@ export default function IssueEditor({
 
   if (readOnly) {
     return (
-      <Box sx={{ display: 'grid', gap: 1 }}>
+      <Box data-testid="issue-sent" sx={{ display: 'grid', gap: 1 }}>
         {message ? (
           <Box
             role="status"
@@ -86,15 +86,24 @@ export default function IssueEditor({
         size="small"
         multiline
         minRows={4}
+        slotProps={{ htmlInput: { 'data-testid': 'issue-intro' } }}
         value={values.intro}
         onChange={(event) => setValues({ ...values, intro: event.target.value })}
       />
       <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
-        <Button type="submit" variant="outlined" size="small" sx={ghostSx} disabled={pending}>
+        <Button
+          type="submit"
+          data-testid="issue-save"
+          variant="outlined"
+          size="small"
+          sx={ghostSx}
+          disabled={pending}
+        >
           {t('save')}
         </Button>
         <Button
           type="button"
+          data-testid="issue-send"
           variant="contained"
           size="small"
           disabled={pending}
@@ -126,7 +135,11 @@ export default function IssueEditor({
         >
           {t('delete')}
         </Button>
-        <Box role="status" sx={{ fontSize: '14px', color: error ? 'error.main' : 'success.main' }}>
+        <Box
+          role="status"
+          data-testid={error ? 'issue-error' : 'issue-success'}
+          sx={{ fontSize: '14px', color: error ? 'error.main' : 'success.main' }}
+        >
           {message}
         </Box>
       </Box>

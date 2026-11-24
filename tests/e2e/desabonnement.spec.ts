@@ -11,7 +11,7 @@ test('le lien de desabonnement arrete les envois sans annuler le paiement', asyn
 
   await page.goto(`/api/newsletter/unsubscribe/${subscription.confirmToken}`);
   await expect(page).toHaveURL(/desabonnement=ok/);
-  await expect(page.getByText(/desabonne|désabonné/i).first()).toBeVisible();
+  await expect(page.getByTestId('newsletter-unsubscribeOk')).toBeVisible();
 
   const updated = await prisma.newsletterSubscription.findUniqueOrThrow({
     where: { userId: user.id },

@@ -4,6 +4,12 @@ import type { CSSProperties } from 'react';
 
 import LinkBehavior from '@/app/_components/LinkBehavior';
 
+declare module '@mui/material/InputBase' {
+  interface InputBaseComponentsPropsOverrides {
+    'data-testid'?: string;
+  }
+}
+
 declare module '@mui/material/styles' {
   interface TypographyVariants {
     display: CSSProperties;

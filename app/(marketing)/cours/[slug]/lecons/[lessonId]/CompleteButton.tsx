@@ -32,6 +32,7 @@ export default function CompleteButton({
 
   return (
     <Button
+      data-testid={done ? 'lesson-completed' : 'lesson-complete'}
       variant={done ? 'outlined' : 'contained'}
       size="small"
       disabled={done || pending}

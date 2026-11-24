@@ -88,7 +88,10 @@ export default function QuizForm({
           >
             {t('resultTitle')}
           </Box>
-          <Typography sx={{ ...serif, fontSize: '38px', fontWeight: 500, lineHeight: 1 }}>
+          <Typography
+            data-testid="quiz-score"
+            sx={{ ...serif, fontSize: '38px', fontWeight: 500, lineHeight: 1 }}
+          >
             {t('score', { score: result.score })}
           </Typography>
           <Typography sx={{ fontSize: '15px', color: 'text.secondary' }}>
@@ -102,7 +105,12 @@ export default function QuizForm({
           </Box>
           <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 1 }}>
             {result.passed && result.badgeToken ? (
-              <Button href={`/badge/${result.badgeToken}`} variant="contained" size="small">
+              <Button
+                data-testid="quiz-badge-link"
+                href={`/badge/${result.badgeToken}`}
+                variant="contained"
+                size="small"
+              >
                 {t('seeBadge')}
               </Button>
             ) : (
@@ -150,6 +158,7 @@ export default function QuizForm({
                   <Box
                     key={option.originalIndex}
                     component="label"
+                    data-testid="quiz-option"
                     sx={{
                       display: 'flex',
                       alignItems: 'flex-start',
@@ -205,7 +214,12 @@ export default function QuizForm({
 
       {result ? null : (
         <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-          <Button variant="contained" disabled={!complete || pending} onClick={submit}>
+          <Button
+            data-testid="quiz-submit"
+            variant="contained"
+            disabled={!complete || pending}
+            onClick={submit}
+          >
             {pending ? t('submitting') : t('submit')}
           </Button>
           <Box sx={{ fontSize: '14px', color: error ? 'error.main' : 'text.secondary' }}>

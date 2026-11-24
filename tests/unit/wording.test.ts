@@ -73,6 +73,10 @@ describe('contraintes de vocabulaire', () => {
     expect(offenders.map(([key]) => key)).toEqual([]);
   });
 
+  it('garde la mention de non-equivalence sur l attestation', () => {
+    expect(fr.badges.disclaimer).toMatch(/ne constitue pas une certification professionnelle/i);
+  });
+
   it('n emploie pas de tiret cadratin dans les textes envoyes par email', () => {
     const offenders = entries.filter(
       ([key, value]) => key.startsWith('emails.') && /—/.test(value),

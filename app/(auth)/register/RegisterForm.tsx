@@ -101,6 +101,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
       <Box sx={{ display: 'grid', gap: 1.5, gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' } }}>
         <Field
           label={t('firstName')}
+          testId="auth-first-name"
           autoComplete="given-name"
           placeholder={t('firstNamePlaceholder')}
           value={firstName}
@@ -114,6 +115,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
         />
         <Field
           label={t('lastName')}
+          testId="auth-last-name"
           autoComplete="family-name"
           placeholder={t('lastNamePlaceholder')}
           value={lastName}
@@ -130,6 +132,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
 
       <Field
         label={tc('email')}
+        testId="auth-email"
         type="email"
         autoComplete="email"
         placeholder={tc('emailPlaceholder')}
@@ -145,6 +148,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
 
       <PasswordField
         label={t('password')}
+        testId="auth-password"
         autoComplete="new-password"
         placeholder={t('passwordPlaceholder')}
         value={password}
@@ -163,6 +167,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
 
       <PasswordField
         label={t('confirm')}
+        testId="auth-password-confirm"
         autoComplete="new-password"
         placeholder={t('confirmPlaceholder')}
         value={confirm}
@@ -196,6 +201,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
       >
         <Checkbox
           checked={terms}
+          data-testid="auth-terms"
           onChange={(e) => {
             setTerms(e.target.checked);
             setErrors((prev) => ({ ...prev, terms: undefined }));

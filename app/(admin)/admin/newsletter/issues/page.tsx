@@ -40,6 +40,7 @@ export default async function IssuesPage() {
           {issues.map((issue, index) => (
             <Link
               key={issue.id}
+              data-testid={`issue-${issue.id}`}
               href={`/admin/newsletter/issues/${issue.id}/edit`}
               underline="none"
               sx={{

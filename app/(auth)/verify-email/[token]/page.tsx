@@ -19,7 +19,10 @@ export default async function VerifyEmailPage({ params }: { params: Promise<{ to
   const result = await verifyEmailAction(token);
 
   return (
-    <Box sx={{ display: 'grid', gap: 3 }}>
+    <Box
+      data-testid={result.ok ? 'verify-email-ok' : 'verify-email-error'}
+      sx={{ display: 'grid', gap: 3 }}
+    >
       <AuthHead
         route="/verify-email"
         title={result.ok ? t('title') : t('errorTitle')}

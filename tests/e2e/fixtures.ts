@@ -88,11 +88,13 @@ export async function createSubscriber(email: string) {
   return user;
 }
 
+export const E2E_FEED_URL = 'https://e2e.test/rss';
+
 export async function createDraftIssue() {
   const source = await prisma.newsletterSource.upsert({
-    where: { rssUrl: 'https://e2e.test/rss' },
+    where: { rssUrl: E2E_FEED_URL },
     update: {},
-    create: { name: 'Source e2e', rssUrl: 'https://e2e.test/rss', category: 'OFFICIAL' },
+    create: { name: 'Source e2e', rssUrl: E2E_FEED_URL, category: 'OFFICIAL' },
   });
 
   const article = await prisma.newsletterArticle.create({

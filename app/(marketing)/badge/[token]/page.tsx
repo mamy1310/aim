@@ -74,7 +74,10 @@ export default async function BadgePage({ params }: Props) {
           {tc(levelKey(badge.course.level))} ·{' '}
           {t('issuedOn', { date: format.dateTime(badge.issuedAt, { dateStyle: 'long' }) })}
         </Box>
-        <Typography sx={{ fontSize: '14px', color: 'text.secondary' }}>
+        <Typography
+          data-testid="badge-disclaimer"
+          sx={{ fontSize: '14px', color: 'text.secondary' }}
+        >
           {t('disclaimer')}
         </Typography>
         <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', mt: 1 }}>

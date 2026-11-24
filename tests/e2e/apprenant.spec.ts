@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type BrowserContext } from '@playwright/test';
 
 import { PASSWORD, createCourse, createVerifiedUser, prisma, uniqueEmail } from './fixtures';
 import { signIn } from './utils';
@@ -10,48 +10,37 @@ test.describe('parcours apprenant', () => {
     const course = await createCourse(slug);
 
     await page.goto('/register');
-    const texts = page.locator('input[type="text"]');
-    await texts.nth(0).fill('Lea');
-    await texts.nth(1).fill('Bonnaire');
-    await page.locator('input[type="email"]').fill(email);
-    const passwords = page.locator('input[type="password"]');
-    await passwords.nth(0).fill(PASSWORD);
-    await passwords.nth(1).fill(PASSWORD);
-    await page.locator('input[type="checkbox"]').check();
-    await page
-      .getByRole('button', { name: /cr.er mon compte|cr.er/i })
-      .first()
-      .click();
+    await page.getByTestId('auth-first-name').fill('Lea');
+    await page.getByTestId('auth-last-name').fill('Bonnaire');
+    await page.getByTestId('auth-email').fill(email);
+    await page.getByTestId('auth-password').fill(PASSWORD);
+    await page.getByTestId('auth-password-confirm').fill(PASSWORD);
+    await page.getByTestId('auth-terms').check();
+    await page.getByTestId('auth-submit').click();
     await page.waitForURL('**/dashboard');
 
     const token = await prisma.verificationToken.findFirstOrThrow({
       where: { identifier: `verify-email:${email}` },
     });
     await page.goto(`/verify-email/${token.token}`);
-    await expect(page.getByRole('heading', { level: 1 })).toContainText('confirm', {
-      ignoreCase: true,
-    });
+    await expect(page.getByTestId('verify-email-ok')).toBeVisible();
 
     await page.goto(`/cours/${slug}`);
     for (const lesson of course.lessons) {
       await page.goto(`/cours/${slug}/lecons/${lesson.id}`);
-      await page.getByRole('button', { name: /marquer comme lu/i }).click();
-      await expect(page.getByRole('button', { name: /termin/i })).toBeVisible();
+      await page.getByTestId('lesson-complete').click();
+      await expect(page.getByTestId('lesson-completed')).toBeVisible();
     }
 
     await page.goto(`/cours/${slug}/quiz`);
-    await page.locator('label', { hasText: 'La bonne reponse' }).first().locator('input').check();
-    await page.getByRole('button', { name: /valider mes r.ponses/i }).click();
-    await expect(page.getByText('100 %')).toBeVisible();
+    // Options are shuffled: the fixture's own answer is the only way to find the right one.
+    await page.getByTestId('quiz-option').filter({ hasText: 'La bonne reponse' }).click();
+    await page.getByTestId('quiz-submit').click();
+    await expect(page.getByTestId('quiz-score')).toContainText('100');
 
-    await page
-      .getByRole('link', { name: /attestation/i })
-      .first()
-      .click();
+    await page.getByTestId('quiz-badge-link').click();
     await expect(page).toHaveURL(/\/badge\//);
-    await expect(
-      page.getByText(/ne constitue pas une certification professionnelle/i),
-    ).toBeVisible();
+    await expect(page.getByTestId('badge-disclaimer')).toBeVisible();
 
     await prisma.user.deleteMany({ where: { email } });
     await prisma.course.delete({ where: { slug } });
@@ -71,5 +60,43 @@ test.describe('parcours apprenant', () => {
     await expect(page).toHaveURL(/\/dashboard/);
 
     await prisma.user.deleteMany({ where: { email } });
+  });
+
+  // A soft navigation renders the page without its layout: the page must check the role itself.
+  test('une requete RSC rejouee par un etudiant ne livre pas les comptes', async ({
+    browser,
+    page,
+  }) => {
+    const adminEmail = uniqueEmail('admin');
+    const studentEmail = uniqueEmail('etudiant');
+    await createVerifiedUser(adminEmail, 'ADMIN');
+    await createVerifiedUser(studentEmail);
+
+    await signIn(page, adminEmail);
+    await page.goto('/admin');
+    const navigation = page.waitForRequest(
+      (request) =>
+        request.url().includes('/admin/users') &&
+        request.headers()['rsc'] === '1' &&
+        !request.headers()['next-router-prefetch'],
+    );
+    await page.getByTestId('nav-/admin/users').click();
+    const request = await navigation;
+    const headers = Object.fromEntries(
+      Object.entries(request.headers()).filter(
+        ([name]) => name === 'rsc' || name.startsWith('next-'),
+      ),
+    );
+    const replay = async (context: BrowserContext) =>
+      (await context.request.get(request.url(), { headers, maxRedirects: 0 })).text();
+
+    const student = await browser.newContext();
+    await signIn(await student.newPage(), studentEmail);
+
+    expect(await replay(page.context())).toContain(adminEmail);
+    expect(await replay(student)).not.toContain(adminEmail);
+
+    await student.close();
+    await prisma.user.deleteMany({ where: { email: { in: [adminEmail, studentEmail] } } });
   });
 });
