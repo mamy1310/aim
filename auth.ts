@@ -3,7 +3,7 @@ import Google from 'next-auth/providers/google';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 
 import { prisma } from '@/lib/db';
-import { SESSION_MAX_AGE_MS } from '@/lib/auth/session';
+import { SESSION_MAX_AGE_MS } from '@/lib/auth/session-cookie';
 import { env } from '@/lib/env';
 
 export const { handlers } = NextAuth({

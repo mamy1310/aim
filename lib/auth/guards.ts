@@ -5,7 +5,9 @@ import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 import { prisma } from '@/lib/db';
-import { SESSION_COOKIE } from '@/lib/auth/session';
+import { SESSION_COOKIE, SESSION_MAX_AGE_MS, newSessionExpiry } from '@/lib/auth/session-cookie';
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
 
 export type SessionUser = {
   id: string;
@@ -29,7 +31,18 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
     },
   });
 
-  if (!session || session.expires.getTime() < Date.now()) return null;
+  if (!session) return null;
+
+  const remainingMs = session.expires.getTime() - Date.now();
+  if (remainingMs < 0) return null;
+
+  // Sliding session (the proxy renews the cookie). One write per day is enough.
+  if (remainingMs < SESSION_MAX_AGE_MS - ONE_DAY_MS) {
+    await prisma.session.updateMany({
+      where: { sessionToken },
+      data: { expires: newSessionExpiry() },
+    });
+  }
   return session.user;
 });
 

@@ -16,7 +16,13 @@ import SwapLink, { inlineLinkSx } from '../_components/swap';
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-export default function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
+export default function LoginForm({
+  googleEnabled,
+  nextPath,
+}: {
+  googleEnabled: boolean;
+  nextPath: string;
+}) {
   const t = useTranslations('auth.login');
   const tc = useTranslations('auth.common');
   const router = useRouter();
@@ -48,7 +54,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
     const result = await runAction(() => loginAction({ email: email.trim(), password }));
 
     if (result.ok) {
-      router.push('/dashboard');
+      router.push(nextPath);
       router.refresh();
       return;
     }
@@ -147,7 +153,7 @@ export default function LoginForm({ googleEnabled }: { googleEnabled: boolean })
       {googleEnabled ? (
         <>
           <OrDivider />
-          <GoogleButton />
+          <GoogleButton redirectTo={nextPath} />
         </>
       ) : null}
 

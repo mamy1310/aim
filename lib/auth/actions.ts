@@ -6,7 +6,8 @@ import { revalidatePath } from 'next/cache';
 
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth/guards';
-import { SESSION_COOKIE, createSession, destroySession } from '@/lib/auth/session';
+import { createSession, destroySession } from '@/lib/auth/session';
+import { SESSION_COOKIE } from '@/lib/auth/session-cookie';
 import {
   authenticate,
   changePassword,

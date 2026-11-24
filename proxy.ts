@@ -1,18 +1,32 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const SESSION_COOKIES = ['authjs.session-token', '__Secure-authjs.session-token'];
+import { SESSION_COOKIE, newSessionExpiry, sessionCookieOptions } from '@/lib/auth/session-cookie';
 
-// Cookie presence only. Session and role are checked in the server layouts.
+const PROTECTED_PATH = /^\/(dashboard|account|admin)(\/|$)/;
+
 export function proxy(request: NextRequest) {
-  const hasSession = SESSION_COOKIES.some((name) => request.cookies.has(name));
-  if (hasSession) return NextResponse.next();
+  const sessionToken = request.cookies.get(SESSION_COOKIE)?.value;
+  const { pathname } = request.nextUrl;
 
-  const login = new URL('/login', request.url);
-  login.searchParams.set('suite', request.nextUrl.pathname);
-  return NextResponse.redirect(login);
+  // Cookie presence only. Session and role are checked in the server pages.
+  if (!sessionToken && PROTECTED_PATH.test(pathname)) {
+    const login = new URL('/login', request.url);
+    login.searchParams.set('suite', pathname);
+    return NextResponse.redirect(login);
+  }
+
+  const response = NextResponse.next();
+
+  // Page loads only: a parallel request could overwrite the cookie of a login in progress.
+  const isPageLoad =
+    request.method === 'GET' && request.headers.get('sec-fetch-dest') === 'document';
+  if (sessionToken && isPageLoad) {
+    response.cookies.set(SESSION_COOKIE, sessionToken, sessionCookieOptions(newSessionExpiry()));
+  }
+  return response;
 }
 
 export const config = {
-  matcher: ['/dashboard/:path*', '/account/:path*', '/admin/:path*'],
+  matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)'],
 };

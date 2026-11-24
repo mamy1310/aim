@@ -48,7 +48,7 @@ export function AuthSubmit({
   );
 }
 
-export function GoogleButton() {
+export function GoogleButton({ redirectTo }: { redirectTo: string }) {
   const t = useTranslations('auth.common');
   const [loading, setLoading] = useState(false);
 
@@ -60,7 +60,7 @@ export function GoogleButton() {
       disabled={loading}
       onClick={() => {
         setLoading(true);
-        void signIn('google', { redirectTo: '/dashboard' });
+        void signIn('google', { redirectTo });
       }}
       startIcon={
         loading ? (

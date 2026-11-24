@@ -19,7 +19,7 @@ export default function NewsletterCta({ state }: { state: CtaState }) {
 
   if (state === 'anonymous') {
     return (
-      <Button href="/login" variant="contained" size="large">
+      <Button href="/login?suite=/newsletter" variant="contained" size="large">
         {t('loginFirst')}
       </Button>
     );

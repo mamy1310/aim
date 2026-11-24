@@ -9,6 +9,7 @@ import Checkbox from '@mui/material/Checkbox';
 
 import { registerAction } from '@/lib/auth/actions';
 import { runAction } from '@/lib/client-action';
+import { DEFAULT_PATH } from '@/lib/auth/next-path';
 import { PASSWORD_MIN_LENGTH } from '@/lib/auth/schemas';
 
 import { Field, PasswordField, PasswordStrength, OrDivider } from '../_components/fields';
@@ -68,7 +69,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
     );
 
     if (result.ok) {
-      router.push('/dashboard');
+      router.push(DEFAULT_PATH);
       router.refresh();
       return;
     }
@@ -229,7 +230,7 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
       {googleEnabled ? (
         <>
           <OrDivider />
-          <GoogleButton />
+          <GoogleButton redirectTo={DEFAULT_PATH} />
         </>
       ) : null}
 
