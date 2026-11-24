@@ -1,10 +1,13 @@
 import { getTranslations } from 'next-intl/server';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
+
 import CourseForm from '../../../_components/CourseForm';
 import { serif } from '../../../../_components/styles';
 
 export default async function NewCoursePage() {
+  await requireAdmin();
   const t = await getTranslations('admin.course');
 
   return (

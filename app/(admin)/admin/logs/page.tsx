@@ -2,12 +2,14 @@ import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { dailyCostUsd } from '@/lib/ai/summarize';
 import { prisma } from '@/lib/db';
 
 import { mono, serif } from '../../../_components/styles';
 
 export default async function LogsPage() {
+  await requireAdmin();
   const t = await getTranslations('admin.logs');
 
   const [logs, cost] = await Promise.all([

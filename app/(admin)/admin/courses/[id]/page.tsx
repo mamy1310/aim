@@ -5,6 +5,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { deleteCourseAction } from '@/lib/admin/actions';
 import { prisma } from '@/lib/db';
 
@@ -15,6 +16,7 @@ import { ghostSx, mono, serif } from '../../../../_components/styles';
 type Props = { params: Promise<{ id: string }> };
 
 export default async function AdminCoursePage({ params }: Props) {
+  await requireAdmin();
   const { id } = await params;
   const t = await getTranslations('admin.course');
   const tl = await getTranslations('admin.courses');

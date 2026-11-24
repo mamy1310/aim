@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { deleteLessonAction } from '@/lib/admin/actions';
 import { prisma } from '@/lib/db';
 
@@ -13,6 +14,7 @@ import { serif } from '../../../../../../../_components/styles';
 type Props = { params: Promise<{ id: string; lessonId: string }> };
 
 export default async function LessonEditPage({ params }: Props) {
+  await requireAdmin();
   const { id, lessonId } = await params;
   const t = await getTranslations('admin.lesson');
 

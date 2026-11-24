@@ -4,12 +4,14 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { levelKey } from '@/lib/levels';
 
 import { mono, serif } from '../../../_components/styles';
 
 export default async function AdminCoursesPage() {
+  await requireAdmin();
   const t = await getTranslations('admin.courses');
   const tc = await getTranslations('common');
 

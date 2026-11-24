@@ -3,11 +3,13 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 
 import { mono, serif } from '../../../../_components/styles';
 
 export default async function IssuesPage() {
+  await requireAdmin();
   const t = await getTranslations('admin.newsletter.issues');
   const ts = await getTranslations('admin.newsletter.statuses');
 

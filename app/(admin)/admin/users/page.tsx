@@ -2,6 +2,7 @@ import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 
 import { mono, serif } from '../../../_components/styles';
@@ -10,6 +11,7 @@ import UserSearch from '../../_components/UserSearch';
 type Props = { searchParams: Promise<{ q?: string }> };
 
 export default async function UsersPage({ searchParams }: Props) {
+  await requireAdmin();
   const t = await getTranslations('admin.users');
   const { q } = await searchParams;
 

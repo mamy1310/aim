@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 
 import { mono, serif } from '../../_components/styles';
@@ -13,6 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AdminHomePage() {
+  await requireAdmin();
   const t = await getTranslations('admin.home');
 
   const [users, verified, published, drafts, badges, subscribers] = await Promise.all([

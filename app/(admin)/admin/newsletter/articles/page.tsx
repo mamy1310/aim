@@ -3,6 +3,7 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import type { ArticleStatus } from '@/lib/generated/prisma/enums';
 
@@ -14,6 +15,7 @@ const STATUSES: ArticleStatus[] = ['PENDING', 'SUMMARIZED', 'SKIPPED', 'FAILED']
 type Props = { searchParams: Promise<{ statut?: string }> };
 
 export default async function ArticlesPage({ searchParams }: Props) {
+  await requireAdmin();
   const t = await getTranslations('admin.newsletter.articles');
   const ts = await getTranslations('admin.newsletter.statuses');
   const { statut } = await searchParams;

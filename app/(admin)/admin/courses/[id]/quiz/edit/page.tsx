@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations } from 'next-intl/server';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { parseOptions } from '@/lib/courses/service';
 
@@ -11,6 +12,7 @@ import { serif } from '../../../../../../_components/styles';
 type Props = { params: Promise<{ id: string }> };
 
 export default async function QuizEditPage({ params }: Props) {
+  await requireAdmin();
   const { id } = await params;
   const t = await getTranslations('admin.quiz');
 

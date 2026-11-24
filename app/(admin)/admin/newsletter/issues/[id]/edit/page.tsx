@@ -4,6 +4,7 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
+import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { levelKey } from '@/lib/levels';
 
@@ -13,6 +14,7 @@ import { mono, serif } from '../../../../../../_components/styles';
 type Props = { params: Promise<{ id: string }> };
 
 export default async function IssueEditPage({ params }: Props) {
+  await requireAdmin();
   const { id } = await params;
   const t = await getTranslations('admin.newsletter.issue');
   const tc = await getTranslations('common');

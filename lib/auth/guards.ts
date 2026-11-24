@@ -1,5 +1,6 @@
 import 'server-only';
 
+import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 
@@ -14,7 +15,7 @@ export type SessionUser = {
   emailVerified: Date | null;
 };
 
-export async function getSessionUser(): Promise<SessionUser | null> {
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   const sessionToken = (await cookies()).get(SESSION_COOKIE)?.value;
   if (!sessionToken) return null;
 
@@ -30,7 +31,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
 
   if (!session || session.expires.getTime() < Date.now()) return null;
   return session.user;
-}
+});
 
 export async function requireUser(): Promise<SessionUser> {
   const user = await getSessionUser();
