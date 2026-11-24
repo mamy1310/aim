@@ -1,10 +1,11 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import { getSessionUser } from '@/lib/auth/guards';
-import { prisma } from '@/lib/db';
+import { getNewsletterState } from '@/lib/newsletter/state';
 
 import { container, mono, serif } from '../../_components/styles';
 import NewsletterCta, { type CtaState } from './NewsletterCta';
@@ -21,30 +22,21 @@ export default async function NewsletterPage({ searchParams }: Props) {
   const user = await getSessionUser();
   const { confirmation, desabonnement } = await searchParams;
 
-  const subscription = user
-    ? await prisma.stripeSubscription.findFirst({
-        where: { userId: user.id, status: { in: ['active', 'trialing'] } },
-        select: { id: true },
-      })
-    : null;
-
   const state: CtaState = !user
     ? 'anonymous'
     : !user.emailVerified
       ? 'unverified'
-      : subscription
-        ? 'subscribed'
-        : 'ready';
+      : await getNewsletterState(user.id);
 
   const notice =
     confirmation === 'ok'
-      ? t('confirmationOk')
+      ? 'confirmationOk'
       : confirmation === 'invalide'
-        ? t('confirmationInvalid')
+        ? 'confirmationInvalid'
         : desabonnement === 'ok'
-          ? t('unsubscribeOk')
+          ? 'unsubscribeOk'
           : desabonnement === 'invalide'
-            ? t('unsubscribeInvalid')
+            ? 'unsubscribeInvalid'
             : null;
 
   const bullets = t.raw('bullets') as string[];
@@ -54,6 +46,7 @@ export default async function NewsletterPage({ searchParams }: Props) {
       {notice ? (
         <Box
           role="status"
+          data-testid={`newsletter-${notice}`}
           sx={{
             mb: 4,
             p: '12px 14px',
@@ -64,7 +57,9 @@ export default async function NewsletterPage({ searchParams }: Props) {
             fontSize: '14px',
           }}
         >
-          {notice}
+          {t.rich(notice, {
+            link: (chunks) => <Link href="/account/billing">{chunks}</Link>,
+          })}
         </Box>
       ) : null}
 

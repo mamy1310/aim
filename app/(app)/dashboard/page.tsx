@@ -8,6 +8,7 @@ import Typography from '@mui/material/Typography';
 
 import { requireUser } from '@/lib/auth/guards';
 import { getDashboardData } from '@/lib/courses/dashboard';
+import { getNewsletterState } from '@/lib/newsletter/state';
 import { displayName, formatDateLine } from '@/lib/user';
 import Illustration from '../../_components/Illustration';
 import { ArrowRightIcon, CheckIcon, ChevronRightIcon } from '../../_components/icons';
@@ -33,7 +34,12 @@ export default async function DashboardPage() {
   const user = await requireUser();
   const tc = await getTranslations('common');
   const format = await getFormatter();
-  const { courses, badges } = await getDashboardData(user.id);
+  const tn = await getTranslations('newsletter');
+  const [{ courses, badges }, newsletterState] = await Promise.all([
+    getDashboardData(user.id),
+    getNewsletterState(user.id),
+  ]);
+  const canSubscribe = newsletterState === 'none';
 
   const course = courses[0];
   const actionItems = [
@@ -59,11 +65,15 @@ export default async function DashboardPage() {
             hint: t('actions.items.discover.hint'),
           },
         ]),
-    {
-      href: '/newsletter',
-      title: t('actions.items.newsletter.title'),
-      hint: t('actions.items.newsletter.hint'),
-    },
+    ...(canSubscribe
+      ? [
+          {
+            href: '/newsletter',
+            title: t('actions.items.newsletter.title'),
+            hint: t('actions.items.newsletter.hint'),
+          },
+        ]
+      : []),
   ];
 
   return (
@@ -478,6 +488,7 @@ export default async function DashboardPage() {
             <Box>
               <Box
                 component="span"
+                data-testid={`newsletter-state-${newsletterState}`}
                 sx={{
                   ...mono,
                   display: 'inline-flex',
@@ -496,11 +507,11 @@ export default async function DashboardPage() {
                     width: 8,
                     height: 8,
                     borderRadius: '999px',
-                    bgcolor: 'text.disabled',
+                    bgcolor: newsletterState === 'receiving' ? 'success.main' : 'text.disabled',
                     boxShadow: '0 0 0 3px var(--mui-palette-dividerSoft)',
                   }}
                 />
-                {t('newsletter.status')}
+                {tn(`states.${newsletterState}`)}
               </Box>
               <Typography
                 component="h3"
@@ -512,10 +523,10 @@ export default async function DashboardPage() {
                   mb: 0.75,
                 }}
               >
-                {t('newsletter.headline')}
+                {canSubscribe ? t('newsletter.headline') : t('newsletter.subscribedHeadline')}
               </Typography>
               <Typography sx={{ fontSize: '14.5px', color: 'text.secondary', maxWidth: '56ch' }}>
-                {t('newsletter.body')}
+                {canSubscribe ? t('newsletter.body') : tn(`stateDetails.${newsletterState}`)}
               </Typography>
               <Box
                 sx={{
@@ -537,8 +548,12 @@ export default async function DashboardPage() {
             </Box>
 
             <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
-              <Button href="/newsletter" variant="contained" size="small">
-                {t('newsletter.subscribe')}
+              <Button
+                href={canSubscribe ? '/newsletter' : '/account/billing'}
+                variant="contained"
+                size="small"
+              >
+                {canSubscribe ? t('newsletter.subscribe') : tn('manage')}
               </Button>
               <Button href="/newsletter" variant="outlined" size="small" sx={ghostSx}>
                 {t('newsletter.preview')}

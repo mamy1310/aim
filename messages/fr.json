@@ -156,13 +156,13 @@
     },
     "newsletter": {
       "title": "La Quotidienne",
-      "status": "Non abonné",
       "headline": "Reçois l'essentiel de l'IA chaque jour.",
       "body": "Un seul article par jour, celui qui compte vraiment. La newsletter finance les cours gratuits.",
       "price": "2,99 € / mois",
       "detail": "Sans engagement",
       "subscribe": "S'abonner",
-      "preview": "Voir un aperçu"
+      "preview": "Voir un aperçu",
+      "subscribedHeadline": "Ton abonnement à La Quotidienne"
     },
     "actions": {
       "title": "Prochaines actions",
@@ -397,7 +397,7 @@
         "description": "État de ton abonnement à la newsletter et gestion du paiement."
       },
       "title": "Abonnement",
-      "crumb": "Abonnement",
+      "crumb": "Mon compte",
       "none": "Tu n'as pas d'abonnement en cours.",
       "status": "Statut",
       "renewal": "Prochaine échéance",
@@ -407,16 +407,15 @@
       "success": "Paiement enregistré. Confirme ton adresse via l'e-mail reçu pour lancer les envois.",
       "canceled": "Paiement annulé, rien n'a été débité.",
       "newsletterState": "Envois",
-      "receiving": "Actifs",
-      "waitingConfirmation": "En attente de confirmation",
-      "unsubscribed": "Désabonné",
       "statuses": {
         "active": "Actif",
         "trialing": "Période d'essai",
         "past_due": "Paiement en retard",
         "canceled": "Annulé",
         "incomplete": "Incomplet",
-        "unpaid": "Impayé"
+        "unpaid": "Impayé",
+        "incomplete_expired": "Expiré",
+        "paused": "En pause"
       }
     }
   },
@@ -810,13 +809,24 @@
     "manage": "Gérer mon abonnement",
     "loginFirst": "Connecte-toi pour t'abonner",
     "verifyFirst": "Confirme ton adresse e-mail pour t'abonner",
-    "alreadySubscribed": "Tu es abonné à La Quotidienne.",
-    "pendingConfirmation": "Ton abonnement est actif : confirme ton adresse via le lien reçu par e-mail pour recevoir les envois.",
     "confirmationOk": "Abonnement confirmé. Le premier envoi arrive au prochain passage.",
     "confirmationInvalid": "Ce lien de confirmation n'est plus valable.",
-    "unsubscribeOk": "Tu es désabonné des envois. Pour annuler ton paiement, passe par la gestion de ton abonnement.",
+    "unsubscribeOk": "Tu es désabonné des envois. Pour annuler ton paiement, gère ton abonnement <link>ici</link>.",
     "unsubscribeInvalid": "Ce lien de désabonnement n'est plus valable.",
-    "error": "La redirection vers le paiement a échoué. Réessaie dans un instant."
+    "error": "La redirection vers le paiement a échoué. Réessaie dans un instant.",
+    "states": {
+      "none": "Non abonné",
+      "receiving": "Abonné",
+      "waitingConfirmation": "En attente de confirmation",
+      "unsubscribed": "Désabonné des envois",
+      "paymentIssue": "Paiement à régulariser"
+    },
+    "stateDetails": {
+      "receiving": "Tu es abonné à La Quotidienne.",
+      "waitingConfirmation": "Ton abonnement est actif : confirme ton adresse via le lien reçu par e-mail pour recevoir les envois.",
+      "unsubscribed": "Tu ne reçois plus les envois, mais ton paiement continue. Pour l'arrêter, gère ton abonnement.",
+      "paymentIssue": "Ton dernier paiement n'a pas abouti. Mets à jour ton moyen de paiement pour recevoir les envois."
+    }
   },
   "legal": {
     "updated": "Dernière mise à jour : juin 2026",

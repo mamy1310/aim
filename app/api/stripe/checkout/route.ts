@@ -3,6 +3,7 @@ import { NextResponse } from 'next/server';
 import { getSessionUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { env } from '@/lib/env';
+import { getNewsletterState } from '@/lib/newsletter/state';
 import { stripe } from '@/lib/stripe/client';
 
 export async function POST() {
@@ -10,6 +11,8 @@ export async function POST() {
   if (!user) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 });
   if (!user.emailVerified)
     return NextResponse.json({ error: 'email_not_verified' }, { status: 403 });
+  if ((await getNewsletterState(user.id)) !== 'none')
+    return NextResponse.json({ error: 'already_subscribed' }, { status: 409 });
 
   const client = stripe();
   const record = await prisma.user.findUniqueOrThrow({

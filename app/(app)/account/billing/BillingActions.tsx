@@ -9,7 +9,13 @@ import { postJson } from '@/lib/client-action';
 
 import { ghostSx } from '../../../_components/styles';
 
-export default function BillingActions({ hasCustomer }: { hasCustomer: boolean }) {
+export default function BillingActions({
+  canSubscribe,
+  hasCustomer,
+}: {
+  canSubscribe: boolean;
+  hasCustomer: boolean;
+}) {
   const t = useTranslations('account.billing');
   const tn = useTranslations('newsletter');
   const [pending, setPending] = useState(false);
@@ -30,16 +36,20 @@ export default function BillingActions({ hasCustomer }: { hasCustomer: boolean }
 
   return (
     <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-      <Button
-        variant="contained"
-        size="small"
-        disabled={pending}
-        onClick={() => go('/api/stripe/checkout')}
-      >
-        {t('subscribe')}
-      </Button>
+      {canSubscribe ? (
+        <Button
+          data-testid="billing-subscribe"
+          variant="contained"
+          size="small"
+          disabled={pending}
+          onClick={() => go('/api/stripe/checkout')}
+        >
+          {t('subscribe')}
+        </Button>
+      ) : null}
       {hasCustomer ? (
         <Button
+          data-testid="billing-portal"
           variant="outlined"
           size="small"
           sx={ghostSx}

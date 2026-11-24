@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 
 import { requireUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
+import { getNewsletterState } from '@/lib/newsletter/state';
 
 import { mono, serif } from '../../../_components/styles';
 import BillingActions from './BillingActions';
@@ -19,6 +20,7 @@ type Props = { searchParams: Promise<{ success?: string; canceled?: string }> };
 
 export default async function BillingPage({ searchParams }: Props) {
   const t = await getTranslations('account.billing');
+  const tn = await getTranslations('newsletter');
   const format = await getFormatter();
   const user = await requireUser();
   const { success, canceled } = await searchParams;
@@ -28,20 +30,11 @@ export default async function BillingPage({ searchParams }: Props) {
     select: {
       stripeCustomerId: true,
       stripeSubscriptions: { orderBy: { createdAt: 'desc' }, take: 1 },
-      newsletterSubscription: { select: { confirmed: true, unsubscribedAt: true } },
     },
   });
+  const state = await getNewsletterState(user.id);
 
   const subscription = record.stripeSubscriptions[0] ?? null;
-  const newsletter = record.newsletterSubscription;
-
-  const newsletterState = !newsletter
-    ? null
-    : newsletter.unsubscribedAt
-      ? t('unsubscribed')
-      : newsletter.confirmed
-        ? t('receiving')
-        : t('waitingConfirmation');
 
   return (
     <Box component="main" sx={{ maxWidth: 720, mx: 'auto', px: { xs: '20px', md: '32px' } }}>
@@ -76,7 +69,10 @@ export default async function BillingPage({ searchParams }: Props) {
       >
         {subscription ? (
           <>
-            <Box sx={{ fontSize: '15px' }}>
+            <Box
+              data-testid={`subscription-status-${subscription.status}`}
+              sx={{ fontSize: '15px' }}
+            >
               {t('status')} : {t(`statuses.${subscription.status}` as 'statuses.active')}
             </Box>
             <Box sx={{ fontSize: '15px', color: 'text.secondary' }}>
@@ -91,14 +87,20 @@ export default async function BillingPage({ searchParams }: Props) {
           <Typography sx={{ color: 'text.secondary' }}>{t('none')}</Typography>
         )}
 
-        {newsletterState ? (
-          <Box sx={{ ...mono, fontSize: '11px', color: 'text.disabled' }}>
-            {t('newsletterState')} : {newsletterState}
+        {subscription ? (
+          <Box
+            data-testid={`newsletter-state-${state}`}
+            sx={{ ...mono, fontSize: '11px', color: 'text.disabled' }}
+          >
+            {t('newsletterState')} : {tn(`states.${state}`)}
           </Box>
         ) : null}
 
         <Box sx={{ mt: 1 }}>
-          <BillingActions hasCustomer={Boolean(record.stripeCustomerId)} />
+          <BillingActions
+            canSubscribe={state === 'none'}
+            hasCustomer={Boolean(record.stripeCustomerId)}
+          />
         </Box>
       </Box>
     </Box>

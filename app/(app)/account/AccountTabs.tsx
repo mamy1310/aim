@@ -224,7 +224,8 @@ export default function AccountTabs({
             );
           })}
           <Link
-            href="/account/facturation"
+            data-testid="account-billing"
+            href="/account/billing"
             underline="none"
             sx={{
               ml: 'auto',
