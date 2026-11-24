@@ -9,7 +9,7 @@ export default async function Brand() {
   return (
     <Link
       href="/"
-      aria-label={`${t('appName')}, accueil`}
+      aria-label={t('homeLabel')}
       underline="none"
       sx={{
         ...serif,

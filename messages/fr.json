@@ -20,7 +20,8 @@
       "1": "Niveau 1",
       "2": "Niveau 2",
       "3": "Niveau 3"
-    }
+    },
+    "homeLabel": "AIm, accueil"
   },
   "landing": {
     "meta": {
@@ -577,9 +578,12 @@
       "description": "Espace d'administration AIm."
     },
     "nav": {
+      "label": "Navigation de l'administration",
       "dashboard": "Tableau de bord",
       "courses": "Cours",
-      "newsletter": "Newsletter",
+      "issues": "Éditions",
+      "articles": "Articles",
+      "sources": "Sources",
       "users": "Comptes",
       "logs": "Traces IA",
       "back": "Retour au site"
