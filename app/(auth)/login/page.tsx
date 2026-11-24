@@ -16,7 +16,7 @@ export default async function LoginPage() {
   return (
     <>
       <AuthHead route="/login" title={t('title')} subtitle={t('subtitle')} />
-      <LoginForm googleEnabled={env.googleOAuthEnabled} />
+      <LoginForm googleEnabled={env.google !== null} />
     </>
   );
 }

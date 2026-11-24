@@ -56,7 +56,9 @@ export const env = {
   get autoSendDelayHours() {
     return Number(optional('AUTO_SEND_DELAY_HOURS', '5'));
   },
-  get googleOAuthEnabled() {
-    return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
+  get google() {
+    const clientId = process.env.GOOGLE_CLIENT_ID;
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+    return clientId && clientSecret ? { clientId, clientSecret } : null;
   },
 };

@@ -10,5 +10,5 @@ export const { handlers } = NextAuth({
   adapter: PrismaAdapter(prisma),
   session: { strategy: 'database', maxAge: SESSION_MAX_AGE_MS / 1000, updateAge: 24 * 60 * 60 },
   pages: { signIn: '/login' },
-  providers: env.googleOAuthEnabled ? [Google] : [],
+  providers: env.google ? [Google(env.google)] : [],
 });

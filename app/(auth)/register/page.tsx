@@ -16,7 +16,7 @@ export default async function RegisterPage() {
   return (
     <>
       <AuthHead route="/register" title={t('title')} subtitle={t('subtitle')} />
-      <RegisterForm googleEnabled={env.googleOAuthEnabled} />
+      <RegisterForm googleEnabled={env.google !== null} />
     </>
   );
 }
