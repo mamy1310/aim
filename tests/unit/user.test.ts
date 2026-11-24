@@ -13,9 +13,8 @@ describe('displayName', () => {
 });
 
 describe('formatDateLine', () => {
-  it('produit une date lisible et une heure', () => {
-    const line = formatDateLine(new Date('2026-06-03T09:24:00Z'), 'fr-FR');
-    expect(line).toMatch(/juin/);
-    expect(line).toContain('·');
+  it('donne le jour et l heure de Paris, quel que soit le fuseau du serveur', () => {
+    const line = formatDateLine(new Date('2026-06-03T09:24:00Z'));
+    expect(line).toBe('mercredi 3 juin · 11:24');
   });
 });
