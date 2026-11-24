@@ -7,6 +7,7 @@ import { z } from 'zod';
 import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { sendIssue } from '@/lib/newsletter/send';
+import { resummarizeArticle } from '@/lib/newsletter/summarize-job';
 
 export type AdminResult = { ok: true } | { ok: false; error: string };
 
@@ -48,16 +49,14 @@ export async function deleteSourceAction(sourceId: string): Promise<AdminResult>
   return { ok: true };
 }
 
-export async function requeueArticleAction(articleId: string): Promise<AdminResult> {
+export async function resummarizeArticleAction(articleId: string): Promise<AdminResult> {
   await requireAdmin();
 
-  await prisma.newsletterArticle.update({
-    where: { id: articleId },
-    data: { status: 'PENDING', skipReason: null },
-  });
-
+  const outcome = await resummarizeArticle(articleId);
   revalidatePath('/admin/newsletter/articles');
-  return { ok: true };
+  return outcome.status === 'summarized'
+    ? { ok: true }
+    : { ok: false, error: `summary_${outcome.status}` };
 }
 
 const issueSchema = z.object({

@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
@@ -7,7 +7,7 @@ import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import type { ArticleStatus } from '@/lib/generated/prisma/enums';
 
-import RequeueButton from '../../../_components/RequeueButton';
+import ResummarizeButton from '../../../_components/ResummarizeButton';
 import { mono, serif } from '../../../../_components/styles';
 
 const STATUSES: ArticleStatus[] = ['PENDING', 'SUMMARIZED', 'SKIPPED', 'FAILED'];
@@ -18,6 +18,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
   await requireAdmin();
   const t = await getTranslations('admin.newsletter.articles');
   const ts = await getTranslations('admin.newsletter.statuses');
+  const format = await getFormatter();
   const { statut } = await searchParams;
 
   const status = STATUSES.find((candidate) => candidate === statut);
@@ -26,7 +27,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
     where: status ? { status } : undefined,
     orderBy: { publishedAt: 'desc' },
     take: 100,
-    include: { source: { select: { name: true } }, summary: { select: { id: true } } },
+    include: { source: { select: { name: true } } },
   });
 
   return (
@@ -90,7 +91,8 @@ export default async function ArticlesPage({ searchParams }: Props) {
                   {article.title}
                 </Link>
                 <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>
-                  {article.source.name} · {article.publishedAt.toLocaleDateString('fr-FR')}
+                  {article.source.name} ·{' '}
+                  {format.dateTime(article.publishedAt, { dateStyle: 'short' })}
                 </Box>
                 {article.skipReason ? (
                   <Box sx={{ fontSize: '12.5px', color: 'text.secondary' }}>
@@ -108,7 +110,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
                 {ts(article.status)}
               </Box>
               {article.status === 'FAILED' || article.status === 'SKIPPED' ? (
-                <RequeueButton articleId={article.id} label={t('requeue')} />
+                <ResummarizeButton articleId={article.id} />
               ) : (
                 <Box />
               )}

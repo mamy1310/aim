@@ -682,7 +682,8 @@
         "source": "Source",
         "published": "Publié le",
         "reason": "Raison",
-        "requeue": "Remettre en attente",
+        "resummarize": "Relancer le résumé",
+        "resummarized": "Résumé créé",
         "filterAll": "Tous"
       },
       "issues": {
@@ -756,6 +757,12 @@
       "not_found": "Élément introuvable.",
       "already_sent": "Cette édition a déjà été envoyée.",
       "empty_issue": "Cette édition ne contient aucun article.",
+      "summary_disabled": "Le résumé IA est désactivé sur cet environnement.",
+      "summary_cost_limit_reached": "Plafond de coût IA des dernières 24 h atteint.",
+      "summary_retryable": "Le service IA ne répond pas. Réessayer plus tard.",
+      "summary_failed": "Le résumé a échoué. La raison est indiquée sur l'article.",
+      "summary_skipped": "L'IA a écarté cet article. La raison est indiquée dessus.",
+      "summary_not_found": "Cet article ne peut pas être résumé à nouveau.",
       "unexpected": "Une erreur est survenue."
     }
   },

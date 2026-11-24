@@ -6,7 +6,7 @@ import { prisma } from '@/lib/db';
 import { type Summarizer } from '@/lib/ai/summarize';
 import { fetchNewsletterArticles, type FeedItem } from '@/lib/newsletter/fetch';
 import { runBuildJob, issueSubject } from '@/lib/newsletter/build';
-import { runSummarizeJob } from '@/lib/newsletter/summarize-job';
+import { resummarizeArticle, runSummarizeJob } from '@/lib/newsletter/summarize-job';
 
 const sentEmails: { to: string | string[]; subject: string; text: string }[] = [];
 
@@ -229,6 +229,47 @@ describe('job B, selection et resume', () => {
 
     const failed = await prisma.newsletterArticle.findFirstOrThrow({ where: { status: 'FAILED' } });
     expect(failed.skipReason).toBe('injection_suspected');
+  });
+
+  it('refuse la relance manuelle coupe-circuit ferme, meme sans cle d API', async () => {
+    process.env.AI_SUMMARIZATION_ENABLED = 'false';
+    const key = process.env.DEEPSEEK_API_KEY;
+    delete process.env.DEEPSEEK_API_KEY;
+    try {
+      const article = await prisma.newsletterArticle.findFirstOrThrow();
+      await prisma.newsletterArticle.update({
+        where: { id: article.id },
+        data: { status: 'FAILED' },
+      });
+      expect(await resummarizeArticle(article.id)).toEqual({ status: 'disabled' });
+    } finally {
+      if (key !== undefined) process.env.DEEPSEEK_API_KEY = key;
+    }
+  });
+
+  it('relance a la main le resume d un vieil article en echec', async () => {
+    const article = await prisma.newsletterArticle.findFirstOrThrow({
+      where: { sourceUrl: 'https://openai.com/index/smaller-model' },
+    });
+    const refused = provider([VALID_SUMMARY]);
+    expect(await resummarizeArticle(article.id, refused)).toEqual({ status: 'not_found' });
+    expect(refused.calls).toBe(0);
+
+    await prisma.newsletterArticle.update({
+      where: { id: article.id },
+      data: { status: 'FAILED', skipReason: 'invalid_json', createdAt: new Date('2026-05-01') },
+    });
+
+    expect(await resummarizeArticle(article.id, provider([VALID_SUMMARY]))).toMatchObject({
+      status: 'summarized',
+    });
+    expect(
+      await prisma.newsletterArticle.findUniqueOrThrow({ where: { id: article.id } }),
+    ).toMatchObject({ status: 'SUMMARIZED', skipReason: null });
+    expect(await prisma.aIGenerationLog.findFirstOrThrow()).toMatchObject({ attemptNumber: 1 });
+    expect(await resummarizeArticle(article.id, provider([VALID_SUMMARY]))).toEqual({
+      status: 'not_found',
+    });
   });
 });
 
