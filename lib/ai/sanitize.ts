@@ -2,7 +2,6 @@ import sanitizeHtml from 'sanitize-html';
 
 export const MAX_SOURCE_CHARS = 8000;
 
-// Tags that mimic prompt structure.
 const CONTROL_TAGS =
   /<\/?\s*(system|instructions?|role|assistant|user|prompt|tool|function|source_content)[^>]*>/gi;
 

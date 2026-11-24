@@ -117,12 +117,7 @@
     },
     "footer": {
       "tagline": "L'intelligence artificielle, expliquée sans détour.",
-      "links": [
-        "Mentions légales",
-        "CGV",
-        "Confidentialité",
-        "Cookies"
-      ],
+      "links": ["Mentions légales", "CGV", "Confidentialité", "Cookies"],
       "copyright": "© 2026 AIm.",
       "hosting": "AIm utilise l'IA (DeepSeek) pour résumer les articles de la newsletter, sous supervision humaine. Le contenu des cours est rédigé à la main."
     }
@@ -233,12 +228,7 @@
     },
     "strength": {
       "hint": "10 caractères minimum, une lettre et un chiffre",
-      "levels": [
-        "Faible",
-        "Moyen",
-        "Bien",
-        "Solide"
-      ]
+      "levels": ["Faible", "Moyen", "Bien", "Solide"]
     },
     "register": {
       "title": "Créer un compte AIm.",
@@ -799,9 +789,7 @@
         },
         {
           "heading": "Directeur de la publication",
-          "body": [
-            "Rakotoarisoa Andrianirina Mamitiana"
-          ]
+          "body": ["Rakotoarisoa Andrianirina Mamitiana"]
         },
         {
           "heading": "Hébergement",

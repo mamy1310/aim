@@ -1,4 +1,3 @@
-// A failing server action rejects.
 export async function runAction<T extends { ok: boolean }>(
   call: () => Promise<T>,
 ): Promise<T | { ok: false; error: 'unexpected' }> {

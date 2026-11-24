@@ -14,7 +14,6 @@ export async function confirmSubscription(token: string): Promise<boolean> {
   return true;
 }
 
-// Stops the emails, leaves the Stripe subscription active.
 export async function unsubscribe(token: string): Promise<boolean> {
   const subscription = await prisma.newsletterSubscription.findUnique({
     where: { confirmToken: token },

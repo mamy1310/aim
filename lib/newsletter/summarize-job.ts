@@ -20,7 +20,6 @@ function startOfUtcDay(now: Date): Date {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
 }
 
-// The 8h and 10h runs are safety nets.
 export async function runSummarizeJob(
   attemptNumber: number,
   provider?: Summarizer,

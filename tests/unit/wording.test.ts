@@ -14,7 +14,6 @@ function flatten(node: Tree | string | (string | Tree)[], prefix = ''): [string,
 
 const entries = flatten(fr as Tree);
 
-// These words only exist accented in French.
 const UNACCENTED = [
   'necessaire',
   'deja',

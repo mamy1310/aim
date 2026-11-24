@@ -31,7 +31,6 @@ function itemDate(item: FeedItem): Date | null {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-// Text only: no images, videos or attachments.
 function itemText(item: FeedItem): string {
   return sanitizeSourceContent(
     item['content:encoded'] ?? item.content ?? item.contentSnippet ?? '',
