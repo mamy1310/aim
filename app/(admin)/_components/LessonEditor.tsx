@@ -73,7 +73,14 @@ export default function LessonEditor({
         size="small"
         required
       />
-      <Box sx={{ display: 'grid', gap: 2, gridTemplateColumns: '1fr 1fr', maxWidth: 420 }}>
+      <Box
+        sx={{
+          display: 'grid',
+          gap: 2,
+          gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr' },
+          maxWidth: 420,
+        }}
+      >
         <TextField
           label={t('order')}
           type="number"

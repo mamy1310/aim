@@ -112,9 +112,16 @@ export default function IssueEditor({
           type="button"
           size="small"
           sx={{ color: 'error.main' }}
+          disabled={pending}
           onClick={async () => {
             if (!window.confirm(t('deleteConfirm'))) return;
-            await runAction(() => deleteIssueAction(issueId).then(() => ({ ok: true as const })));
+            setPending(true);
+            // On success the action redirects and resolves without a value.
+            const result = await runAction(() =>
+              deleteIssueAction(issueId).then((r) => r ?? { ok: true as const }),
+            );
+            setPending(false);
+            if (!result.ok) report(result, '');
           }}
         >
           {t('delete')}

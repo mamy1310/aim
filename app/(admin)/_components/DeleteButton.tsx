@@ -1,6 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 import Button from '@mui/material/Button';
 
 import { runAction } from '@/lib/client-action';
@@ -19,6 +20,7 @@ export default function DeleteButton({
   redirectTo: string;
 }) {
   const router = useRouter();
+  const te = useTranslations('admin.errors');
 
   return (
     <Button
@@ -28,7 +30,11 @@ export default function DeleteButton({
       sx={{ ...ghostSx, color: 'error.main', borderColor: 'error.main' }}
       onClick={async () => {
         if (!window.confirm(confirmLabel)) return;
-        await runAction(onDelete);
+        const result = await runAction(onDelete);
+        if (!result.ok) {
+          window.alert(te('unexpected'));
+          return;
+        }
         router.push(redirectTo);
         router.refresh();
       }}

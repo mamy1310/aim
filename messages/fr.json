@@ -595,7 +595,8 @@
       "courses": "Cours publiés",
       "drafts": "Cours en brouillon",
       "badges": "Attestations délivrées",
-      "subscribers": "Abonnés newsletter actifs"
+      "subscribers": "Abonnés newsletter actifs",
+      "lastIssue": "Dernière newsletter"
     },
     "courses": {
       "title": "Cours",
@@ -624,6 +625,7 @@
       "saved": "Modifications enregistrées",
       "lessonsTitle": "Leçons",
       "addLesson": "Ajouter une leçon",
+      "noLessons": "Aucune leçon pour ce cours.",
       "quizTitle": "Quiz final",
       "editQuiz": "Modifier le quiz",
       "noQuiz": "Aucun quiz pour ce cours.",
@@ -670,8 +672,17 @@
         "never": "Jamais",
         "error": "Erreur",
         "add": "Ajouter une source",
+        "editTitle": "Modifier la source",
+        "edit": "Modifier",
+        "cancel": "Annuler",
         "save": "Enregistrer",
         "saved": "Source enregistrée",
+        "deleted": "Source supprimée",
+        "categories": {
+          "OFFICIAL": "Officielle",
+          "RESEARCH": "Recherche",
+          "COMMUNITY": "Communauté"
+        },
         "delete": "Supprimer",
         "deleteConfirm": "Supprimer cette source et ses articles ?"
       },
@@ -692,6 +703,7 @@
         "subject": "Sujet",
         "status": "Statut",
         "sendAt": "Envoi prévu",
+        "autoSendAt": "Envoi automatique prévu le",
         "sentAt": "Envoyée le",
         "recipients": "{count, plural, one {# destinataire} other {# destinataires}}",
         "autoSent": "Envoi automatique",
@@ -748,7 +760,18 @@
       "search": "Rechercher une adresse",
       "none": "Aucun compte trouvé.",
       "subscribed": "Abonné",
-      "notSubscribed": "Non abonné"
+      "notSubscribed": "Non abonné",
+      "notVerified": "Non confirmée",
+      "roles": {
+        "STUDENT": "Apprenant",
+        "ADMIN": "Admin"
+      },
+      "filters": {
+        "tous": "Tous",
+        "apprenants": "Apprenants",
+        "admins": "Admins",
+        "abonnes": "Abonnés actifs"
+      }
     },
     "errors": {
       "invalid_input": "Certains champs sont incomplets ou mal remplis.",

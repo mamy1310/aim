@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
@@ -11,6 +11,7 @@ import { mono, serif } from '../../../_components/styles';
 export default async function LogsPage() {
   await requireAdmin();
   const t = await getTranslations('admin.logs');
+  const format = await getFormatter();
 
   const [logs, cost] = await Promise.all([
     prisma.aIGenerationLog.findMany({ orderBy: { createdAt: 'desc' }, take: 100 }),
@@ -52,7 +53,7 @@ export default async function LogsPage() {
               }}
             >
               <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>
-                {log.createdAt.toLocaleString('fr-FR')}
+                {format.dateTime(log.createdAt, { dateStyle: 'short', timeStyle: 'short' })}
               </Box>
               <Box sx={{ minWidth: 0 }}>
                 {log.model} · {t('attempt')} {log.attemptNumber}

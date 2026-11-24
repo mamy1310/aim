@@ -126,6 +126,7 @@ export default function QuizEditor({
             value={question.text}
             onChange={(event) => updateQuestion(questionIndex, { text: event.target.value })}
             size="small"
+            multiline
             required
           />
 
@@ -155,6 +156,7 @@ export default function QuizEditor({
                 }
                 size="small"
                 fullWidth
+                multiline
                 required
               />
               {question.options.length > 2 ? (

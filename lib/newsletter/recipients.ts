@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/db';
+import type { Prisma } from '@/lib/generated/prisma/client';
 
 export type Recipient = {
   id: string;
@@ -17,35 +18,21 @@ export function filterRecipientsByLevel<T extends { maxLevel: number | null }>(
   );
 }
 
-const ACTIVE_STATUSES = ['active', 'trialing'];
+export const ACTIVE_STATUSES = ['active', 'trialing'];
+
+export const activeSubscriberWhere = {
+  emailVerified: { not: null },
+  newsletterSubscription: { confirmed: true, unsubscribedAt: null },
+  stripeSubscriptions: { some: { status: { in: ACTIVE_STATUSES } } },
+} satisfies Prisma.UserWhereInput;
 
 export async function canReceiveNewsletter(userId: string): Promise<boolean> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: {
-      emailVerified: true,
-      newsletterSubscription: { select: { confirmed: true, unsubscribedAt: true } },
-      stripeSubscriptions: { select: { status: true } },
-    },
-  });
-
-  if (!user) return false;
-
-  return (
-    user.emailVerified !== null &&
-    user.newsletterSubscription?.confirmed === true &&
-    user.newsletterSubscription.unsubscribedAt === null &&
-    user.stripeSubscriptions.some((subscription) => ACTIVE_STATUSES.includes(subscription.status))
-  );
+  return (await prisma.user.count({ where: { id: userId, ...activeSubscriberWhere } })) > 0;
 }
 
 export async function listNewsletterRecipients(): Promise<Recipient[]> {
   const users = await prisma.user.findMany({
-    where: {
-      emailVerified: { not: null },
-      newsletterSubscription: { confirmed: true, unsubscribedAt: null },
-      stripeSubscriptions: { some: { status: { in: ACTIVE_STATUSES } } },
-    },
+    where: activeSubscriberWhere,
     select: {
       id: true,
       email: true,

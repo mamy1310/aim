@@ -89,41 +89,45 @@ export default async function AdminCoursePage({ params }: Props) {
           </Button>
         </Box>
 
-        <Box
-          sx={{
-            border: '1px solid',
-            borderColor: 'divider',
-            borderRadius: '12px',
-            overflow: 'hidden',
-            bgcolor: 'background.paper',
-          }}
-        >
-          {course.lessons.map((lesson, index) => (
-            <Link
-              key={lesson.id}
-              href={`/admin/courses/${course.id}/lessons/${lesson.id}/edit`}
-              underline="none"
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: 'auto 1fr',
-                gap: 2,
-                alignItems: 'center',
-                p: '12px 18px',
-                color: 'text.primary',
-                borderBottom: index < course.lessons.length - 1 ? '1px solid' : 'none',
-                borderColor: 'dividerSoft',
-                '&:hover': { bgcolor: 'background.sunk' },
-              }}
-            >
-              <Box component="span" sx={{ ...mono, fontSize: '11px', color: 'text.disabled' }}>
-                {String(lesson.order).padStart(2, '0')}
-              </Box>
-              <Box component="span" sx={{ fontSize: '15px' }}>
-                {lesson.title}
-              </Box>
-            </Link>
-          ))}
-        </Box>
+        {course.lessons.length === 0 ? (
+          <Typography sx={{ color: 'text.secondary' }}>{t('noLessons')}</Typography>
+        ) : (
+          <Box
+            sx={{
+              border: '1px solid',
+              borderColor: 'divider',
+              borderRadius: '12px',
+              overflow: 'hidden',
+              bgcolor: 'background.paper',
+            }}
+          >
+            {course.lessons.map((lesson, index) => (
+              <Link
+                key={lesson.id}
+                href={`/admin/courses/${course.id}/lessons/${lesson.id}/edit`}
+                underline="none"
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: 'auto 1fr',
+                  gap: 2,
+                  alignItems: 'center',
+                  p: '12px 18px',
+                  color: 'text.primary',
+                  borderBottom: index < course.lessons.length - 1 ? '1px solid' : 'none',
+                  borderColor: 'dividerSoft',
+                  '&:hover': { bgcolor: 'background.sunk' },
+                }}
+              >
+                <Box component="span" sx={{ ...mono, fontSize: '11px', color: 'text.disabled' }}>
+                  {String(lesson.order).padStart(2, '0')}
+                </Box>
+                <Box component="span" sx={{ fontSize: '15px' }}>
+                  {lesson.title}
+                </Box>
+              </Link>
+            ))}
+          </Box>
+        )}
       </Box>
 
       <Box component="section" sx={{ mt: 5 }}>

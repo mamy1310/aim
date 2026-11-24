@@ -1,34 +1,58 @@
-import { getTranslations } from 'next-intl/server';
+import Form from 'next/form';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
+import Link from '@mui/material/Link';
+import TextField from '@mui/material/TextField';
 import Typography from '@mui/material/Typography';
 
 import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
+import type { Prisma } from '@/lib/generated/prisma/client';
+import { activeSubscriberWhere } from '@/lib/newsletter/recipients';
 
 import { mono, serif } from '../../../_components/styles';
-import UserSearch from '../../_components/UserSearch';
 
-type Props = { searchParams: Promise<{ q?: string }> };
+const FILTERS = {
+  apprenants: { role: 'STUDENT' },
+  admins: { role: 'ADMIN' },
+  abonnes: activeSubscriberWhere,
+} satisfies Record<string, Prisma.UserWhereInput>;
+
+type Filter = keyof typeof FILTERS;
+
+type Props = { searchParams: Promise<{ q?: string; filtre?: string }> };
 
 export default async function UsersPage({ searchParams }: Props) {
   await requireAdmin();
   const t = await getTranslations('admin.users');
-  const { q } = await searchParams;
+  const format = await getFormatter();
+  const { q, filtre } = await searchParams;
+
+  const filter = Object.keys(FILTERS).find((key) => key === filtre) as Filter | undefined;
 
   const users = await prisma.user.findMany({
-    where: q ? { email: { contains: q, mode: 'insensitive' } } : undefined,
+    where: {
+      ...(filter ? FILTERS[filter] : {}),
+      ...(q ? { email: { contains: q, mode: 'insensitive' } } : {}),
+    },
     orderBy: { createdAt: 'desc' },
     take: 100,
-    select: {
-      id: true,
-      email: true,
-      name: true,
-      role: true,
-      emailVerified: true,
-      createdAt: true,
-      newsletterSubscription: { select: { confirmed: true, unsubscribedAt: true } },
-    },
+    select: { id: true, email: true, name: true, role: true, emailVerified: true, createdAt: true },
   });
+
+  const subscribed = new Set(
+    (
+      await prisma.user.findMany({
+        where: { id: { in: users.map((user) => user.id) }, ...activeSubscriberWhere },
+        select: { id: true },
+      })
+    ).map((user) => user.id),
+  );
+
+  const filterHref = (key?: Filter) => {
+    const params = new URLSearchParams({ ...(key ? { filtre: key } : {}), ...(q ? { q } : {}) });
+    return params.size ? `/admin/users?${params}` : '/admin/users';
+  };
 
   return (
     <>
@@ -36,7 +60,32 @@ export default async function UsersPage({ searchParams }: Props) {
         {t('title')}
       </Typography>
 
-      <UserSearch label={t('search')} initial={q ?? ''} />
+      <Form action="/admin/users">
+        {filter ? <input type="hidden" name="filtre" value={filter} /> : null}
+        <TextField
+          name="q"
+          type="search"
+          label={t('search')}
+          size="small"
+          fullWidth
+          defaultValue={q ?? ''}
+          sx={{ mb: 2, maxWidth: 360 }}
+        />
+      </Form>
+
+      <Box sx={{ display: 'flex', gap: 2, mb: 3, flexWrap: 'wrap', fontSize: '14px' }}>
+        {([undefined, 'apprenants', 'admins', 'abonnes'] as const).map((key) => (
+          <Link
+            key={key ?? 'tous'}
+            href={filterHref(key)}
+            underline="none"
+            aria-current={filter === key ? 'page' : undefined}
+            sx={{ color: filter === key ? 'text.primary' : 'text.secondary' }}
+          >
+            {t(`filters.${key ?? 'tous'}`)}
+          </Link>
+        ))}
+      </Box>
 
       {users.length === 0 ? (
         <Typography sx={{ color: 'text.secondary' }}>{t('none')}</Typography>
@@ -55,8 +104,8 @@ export default async function UsersPage({ searchParams }: Props) {
               key={user.id}
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr', md: '1fr auto auto auto' },
-                gap: 1.5,
+                gridTemplateColumns: { xs: '1fr', md: '1fr auto' },
+                gap: { xs: 0.75, md: 1.5 },
                 alignItems: 'center',
                 p: '12px 16px',
                 fontSize: '14px',
@@ -67,24 +116,34 @@ export default async function UsersPage({ searchParams }: Props) {
               <Box sx={{ minWidth: 0, wordBreak: 'break-all' }}>
                 {user.email}
                 <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>
-                  {user.name ?? '—'} · {user.createdAt.toLocaleDateString('fr-FR')}
+                  {[user.name, format.dateTime(user.createdAt, { dateStyle: 'short' })]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </Box>
               </Box>
-              <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>{user.role}</Box>
               <Box
                 sx={{
                   ...mono,
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  gap: 1.5,
                   fontSize: '10.5px',
-                  color: user.emailVerified ? 'success.main' : 'text.disabled',
+                  color: 'text.disabled',
                 }}
               >
-                {t('verified')}
-              </Box>
-              <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>
-                {user.newsletterSubscription?.confirmed &&
-                !user.newsletterSubscription.unsubscribedAt
-                  ? t('subscribed')
-                  : t('notSubscribed')}
+                <span>{t(`roles.${user.role}`)}</span>
+                <Box
+                  component="span"
+                  sx={{ color: user.emailVerified ? 'success.main' : undefined }}
+                >
+                  {user.emailVerified ? t('verified') : t('notVerified')}
+                </Box>
+                <Box
+                  component="span"
+                  sx={{ color: subscribed.has(user.id) ? 'success.main' : undefined }}
+                >
+                  {subscribed.has(user.id) ? t('subscribed') : t('notSubscribed')}
+                </Box>
               </Box>
             </Box>
           ))}

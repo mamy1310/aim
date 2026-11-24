@@ -1,4 +1,4 @@
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
@@ -12,6 +12,7 @@ export default async function IssuesPage() {
   await requireAdmin();
   const t = await getTranslations('admin.newsletter.issues');
   const ts = await getTranslations('admin.newsletter.statuses');
+  const format = await getFormatter();
 
   const issues = await prisma.newsletterIssue.findMany({
     orderBy: { createdAt: 'desc' },
@@ -56,10 +57,13 @@ export default async function IssuesPage() {
               <Box sx={{ fontSize: '15px' }}>{issue.subject}</Box>
               <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>
                 {issue.status === 'SENT' && issue.sentAt
-                  ? `${t('sentAt')} ${issue.sentAt.toLocaleString('fr-FR')} · ${t('recipients', {
-                      count: issue.recipientCount ?? 0,
-                    })} · ${issue.autoSent ? t('autoSent') : t('manualSent')}`
-                  : `${t('sendAt')} ${issue.intendedSendAt.toLocaleString('fr-FR')}`}
+                  ? `${t('sentAt')} ${format.dateTime(issue.sentAt, { dateStyle: 'short', timeStyle: 'short' })} · ${t(
+                      'recipients',
+                      {
+                        count: issue.recipientCount ?? 0,
+                      },
+                    )} · ${issue.autoSent ? t('autoSent') : t('manualSent')}`
+                  : `${t('sendAt')} ${format.dateTime(issue.intendedSendAt, { dateStyle: 'short', timeStyle: 'short' })}`}
               </Box>
               <Box
                 sx={{

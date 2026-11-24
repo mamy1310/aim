@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
+import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
@@ -19,6 +19,10 @@ export default async function IssueEditPage({ params }: Props) {
   const t = await getTranslations('admin.newsletter.issue');
   const tc = await getTranslations('common');
   const tcat = await getTranslations('emails.categories');
+  const ti = await getTranslations('admin.newsletter.issues');
+  const ts = await getTranslations('admin.newsletter.statuses');
+  const format = await getFormatter();
+  const when = { dateStyle: 'short', timeStyle: 'short' } as const;
 
   const issue = await prisma.newsletterIssue.findUnique({
     where: { id },
@@ -36,9 +40,17 @@ export default async function IssueEditPage({ params }: Props) {
 
   return (
     <>
-      <Typography component="h1" sx={{ ...serif, fontSize: '28px', fontWeight: 500, mb: 3 }}>
+      <Typography component="h1" sx={{ ...serif, fontSize: '28px', fontWeight: 500, mb: 1 }}>
         {t('title')}
       </Typography>
+      <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled', mb: 3 }}>
+        {ts(issue.status)} ·{' '}
+        {issue.status === 'SENT' && issue.sentAt
+          ? `${ti('sentAt')} ${format.dateTime(issue.sentAt, when)} · ${ti('recipients', {
+              count: issue.recipientCount ?? 0,
+            })} · ${issue.autoSent ? ti('autoSent') : ti('manualSent')}`
+          : `${ti('autoSendAt')} ${format.dateTime(issue.intendedSendAt, when)}`}
+      </Box>
 
       <IssueEditor
         issueId={issue.id}
@@ -80,7 +92,7 @@ export default async function IssueEditPage({ params }: Props) {
             underline="none"
             sx={{ fontSize: '13.5px', color: 'text.secondary', wordBreak: 'break-all' }}
           >
-            {t('sourceLink')} : {summary.article.source.name} — {summary.article.sourceUrl}
+            {t('sourceLink')} : {summary.article.source.name} · {summary.article.sourceUrl}
           </Link>
         </Box>
       ) : null}
