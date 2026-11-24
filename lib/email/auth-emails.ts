@@ -7,26 +7,32 @@ import { env } from '@/lib/env';
 
 export async function sendVerificationEmail(to: string, token: string): Promise<void> {
   const t = getEmailTranslations('verifyEmail');
-  const { html, text } = renderEmail({
-    preheader: t('preheader'),
-    heading: t('heading'),
-    paragraphs: [t('body'), t('expiry')],
-    cta: { label: t('cta'), url: `${env.siteUrl}/verify-email/${token}` },
-    footer: t('footer'),
-  });
 
-  await sendEmail({ to, subject: t('subject'), html, text });
+  await sendEmail({
+    to,
+    subject: t('subject'),
+    ...renderEmail({
+      preheader: t('preheader'),
+      heading: t('heading'),
+      paragraphs: [t('body'), t('expiry')],
+      cta: { label: t('cta'), url: `${env.siteUrl}/verify-email/${token}` },
+      footer: t('footer'),
+    }),
+  });
 }
 
 export async function sendPasswordResetEmail(to: string, token: string): Promise<void> {
   const t = getEmailTranslations('resetPassword');
-  const { html, text } = renderEmail({
-    preheader: t('preheader'),
-    heading: t('heading'),
-    paragraphs: [t('body'), t('expiry')],
-    cta: { label: t('cta'), url: `${env.siteUrl}/reset-password/${token}` },
-    footer: t('footer'),
-  });
 
-  await sendEmail({ to, subject: t('subject'), html, text });
+  await sendEmail({
+    to,
+    subject: t('subject'),
+    ...renderEmail({
+      preheader: t('preheader'),
+      heading: t('heading'),
+      paragraphs: [t('body'), t('expiry')],
+      cta: { label: t('cta'), url: `${env.siteUrl}/reset-password/${token}` },
+      footer: t('footer'),
+    }),
+  });
 }

@@ -41,6 +41,25 @@ describe('renderEmail', () => {
     expect(text).toContain('https://aim.test/confirmer');
   });
 
+  it('rend les liens du pied de message cliquables', () => {
+    const { html, text } = renderEmail({
+      ...body,
+      footerLinks: [{ label: 'Se desabonner', url: 'https://aim.test/stop' }],
+    });
+
+    expect(html).toContain('<a href="https://aim.test/stop"');
+    expect(text).toContain('Se desabonner : https://aim.test/stop');
+  });
+
+  it('place la date et l introduction avant le titre', () => {
+    const { html, text } = renderEmail({ ...body, date: 'lundi 3 juin', intro: 'Bonjour.' });
+
+    for (const output of [html, text]) {
+      expect(output.indexOf('lundi 3 juin')).toBeLessThan(output.indexOf('Bonjour.'));
+      expect(output.indexOf('Bonjour.')).toBeLessThan(output.indexOf('Un titre'));
+    }
+  });
+
   it('omet le bouton en son absence', () => {
     expect(renderEmail(body).html).not.toContain('<a href');
   });

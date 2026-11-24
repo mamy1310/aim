@@ -443,7 +443,7 @@
       "preheader": "Un brouillon attend ta relecture.",
       "heading": "Le brouillon du jour est prêt",
       "body": "Article retenu : {title}",
-      "autoSend": "Sans intervention de ta part, l'envoi partira automatiquement le {time} (UTC).",
+      "autoSend": "Sans intervention de ta part, l'envoi partira automatiquement le {time} (heure de Paris).",
       "cta": "Relire et valider",
       "footer": "Message automatique envoyé à l'administrateur d'AIm."
     },
@@ -452,7 +452,10 @@
       "source": "Source :",
       "readOriginal": "Lire l'article original",
       "aiNotice": "Résumé assisté par IA, validé manuellement.",
-      "unsubscribe": "Se désabonner :"
+      "unsubscribe": "Se désabonner",
+      "legal": "Mentions légales",
+      "site": "Le site AIm",
+      "footer": "Contenu assisté par IA, validé manuellement."
     },
     "levels": {
       "1": "Niveau 1",

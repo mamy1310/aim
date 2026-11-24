@@ -126,6 +126,11 @@ describe('envoi d une edition', () => {
     expect(message.text).toContain('/api/newsletter/unsubscribe/');
     expect(message.text).toContain('assisté par IA');
     expect(message.text).toContain('https://officiel.test/article-1');
+    expect(message.text).toContain('/mentions-legales');
+    expect(message.text).toContain('Contenu assisté par IA, validé manuellement');
+    expect(message.text.indexOf('Résumé assisté par IA')).toBeLessThan(
+      message.text.indexOf('Un resume court et factuel.'),
+    );
     expect(message.text).not.toMatch(/[—]/);
   });
 

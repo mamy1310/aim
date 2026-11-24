@@ -1,20 +1,12 @@
 import { prisma } from '@/lib/db';
-import { renderEmail } from '@/lib/email/layout';
-import { sendEmail } from '@/lib/email/send';
-import { getEmailTranslations } from '@/lib/i18n/emails';
+import { sendDraftEmail } from '@/lib/email/admin-emails';
+import { formatLongDay } from '@/lib/i18n/format';
 import { env } from '@/lib/env';
 
 export type BuildJobResult = { status: 'no_summary' } | { status: 'created'; issueId: string };
 
-export function issueSubject(date: Date, locale = 'fr-FR'): string {
-  const label = new Intl.DateTimeFormat(locale, {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(date);
-
-  return `AIm - ${label}`;
+export function issueSubject(date: Date): string {
+  return `AIm - ${formatLongDay(date)}`;
 }
 
 export async function runBuildJob(now = new Date()): Promise<BuildJobResult> {
@@ -37,30 +29,7 @@ export async function runBuildJob(now = new Date()): Promise<BuildJobResult> {
     select: { id: true, subject: true, intendedSendAt: true },
   });
 
-  const t = getEmailTranslations('adminDraft');
-  const { html, text } = renderEmail({
-    preheader: t('preheader'),
-    heading: t('heading'),
-    paragraphs: [
-      t('body', { title: summary.titleLocalized }),
-      t('autoSend', {
-        time: new Intl.DateTimeFormat('fr-FR', {
-          dateStyle: 'short',
-          timeStyle: 'short',
-          timeZone: 'UTC',
-        }).format(issue.intendedSendAt),
-      }),
-    ],
-    cta: { label: t('cta'), url: `${env.siteUrl}/admin/newsletter/issues/${issue.id}/edit` },
-    footer: t('footer'),
-  });
-
-  await sendEmail({
-    to: env.adminNotificationEmail,
-    subject: `${t('subject')} - ${issue.subject}`,
-    html,
-    text,
-  });
+  await sendDraftEmail(issue, summary.titleLocalized);
 
   return { status: 'created', issueId: issue.id };
 }

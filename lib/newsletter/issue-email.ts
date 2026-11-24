@@ -1,5 +1,6 @@
 import { renderEmail } from '@/lib/email/layout';
 import { getEmailTranslations } from '@/lib/i18n/emails';
+import { formatLongDay } from '@/lib/i18n/format';
 import { env } from '@/lib/env';
 
 export type IssueEmailInput = {
@@ -19,27 +20,29 @@ export type IssueEmailInput = {
 
 export function renderIssueEmail(input: IssueEmailInput): { html: string; text: string } {
   const t = getEmailTranslations('issue');
-  const dateLabel = new Intl.DateTimeFormat('fr-FR', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    timeZone: 'UTC',
-  }).format(input.date);
-
-  const paragraphs = [
-    ...(input.intro.trim() ? [input.intro.trim()] : []),
-    `${input.levelLabel} · ${input.categoryLabel}`,
-    input.article.summary,
-    `${t('whyItMatters')} ${input.article.whyItMatters}`,
-    `${t('source')} ${input.article.sourceName}`,
-    t('aiNotice'),
-  ];
+  const { article } = input;
 
   return renderEmail({
-    preheader: input.article.titleLocalized,
-    heading: input.article.titleLocalized,
-    paragraphs: [dateLabel, ...paragraphs],
-    cta: { label: t('readOriginal'), url: input.article.sourceUrl },
-    footer: `${t('unsubscribe')} ${env.siteUrl}/api/newsletter/unsubscribe/${input.unsubscribeToken} · ${env.siteUrl}`,
+    preheader: article.titleLocalized,
+    date: formatLongDay(input.date),
+    intro: input.intro.trim(),
+    heading: article.titleLocalized,
+    tags: [input.levelLabel, input.categoryLabel],
+    paragraphs: [
+      t('aiNotice'),
+      article.summary,
+      `${t('whyItMatters')} ${article.whyItMatters}`,
+      `${t('source')} ${article.sourceName}`,
+    ],
+    cta: { label: t('readOriginal'), url: article.sourceUrl },
+    footer: t('footer'),
+    footerLinks: [
+      {
+        label: t('unsubscribe'),
+        url: `${env.siteUrl}/api/newsletter/unsubscribe/${input.unsubscribeToken}`,
+      },
+      { label: t('legal'), url: `${env.siteUrl}/mentions-legales` },
+      { label: t('site'), url: env.siteUrl },
+    ],
   });
 }
