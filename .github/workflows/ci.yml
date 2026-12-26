@@ -19,7 +19,9 @@ jobs:
           --health-cmd "pg_isready -U aim" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -57,7 +59,9 @@ jobs:
         ports: ['12111:12111']
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
       - uses: actions/setup-node@v4
         with:
           node-version: 24
