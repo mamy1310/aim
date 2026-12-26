@@ -4,12 +4,10 @@ import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
 
 import ArticleBody from '../_components/ArticleBody';
-import { CheckIcon, PlusIcon } from '../_components/icons';
+import Disclosure from '../_components/Disclosure';
+import { CheckIcon } from '../_components/icons';
 import { container, ghostSx, serif } from '../_components/styles';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -443,18 +441,9 @@ export default async function LandingPage() {
         }}
       >
         <Box sx={wrap}>
-          <Box sx={{ display: 'grid', gap: 1, mb: 4.5, maxWidth: '60ch' }}>
-            <Typography variant="overline" sx={{ color: 'text.disabled' }}>
-              {t('faq.kicker')}
-            </Typography>
-            <Typography
-              variant="h2"
-              component="h2"
-              sx={{ fontSize: 'clamp(1.625rem, 5vw, 2.25rem)' }}
-            >
-              {t('faq.title')}
-            </Typography>
-          </Box>
+          <Typography variant="overline" component="h2" sx={{ color: 'text.disabled', mb: 4.5 }}>
+            {t('faq.kicker')}
+          </Typography>
 
           <Box
             sx={{
@@ -464,58 +453,26 @@ export default async function LandingPage() {
             }}
           >
             {faqItems.map((it, i) => (
-              <Accordion
+              <Disclosure
                 key={it.q}
                 defaultExpanded={i === 0}
-                disableGutters
-                square
-                elevation={0}
-                sx={{
-                  bgcolor: 'transparent',
-                  borderBottom: '1px solid',
-                  borderColor: 'dividerSoft',
-                  '&:last-of-type': { borderBottom: 'none' },
-                  '&::before': { display: 'none' },
-                }}
-              >
-                <AccordionSummary
-                  expandIcon={
-                    <Box
-                      sx={{
-                        display: 'inline-flex',
-                        color: 'text.disabled',
-                        fontSize: '18px',
-                      }}
-                    >
-                      <PlusIcon />
-                    </Box>
-                  }
-                  sx={{
-                    px: 0.5,
-                    '& .MuiAccordionSummary-content': { my: '12px', mr: 2 },
-                    '& .MuiAccordionSummary-expandIconWrapper.Mui-expanded': {
-                      transform: 'rotate(45deg)',
-                      color: 'text.primary',
-                    },
-                  }}
-                >
+                title={
                   <Typography variant="h4" component="span" sx={{ fontSize: '19px' }}>
                     {it.q}
                   </Typography>
-                </AccordionSummary>
-                <AccordionDetails sx={{ px: 0.5, pt: 0, pb: '18px' }}>
-                  <Typography
-                    sx={{
-                      color: 'text.secondary',
-                      fontSize: '15px',
-                      lineHeight: 1.6,
-                      maxWidth: '64ch',
-                    }}
-                  >
-                    {it.a}
-                  </Typography>
-                </AccordionDetails>
-              </Accordion>
+                }
+              >
+                <Typography
+                  sx={{
+                    color: 'text.secondary',
+                    fontSize: '15px',
+                    lineHeight: 1.6,
+                    maxWidth: '64ch',
+                  }}
+                >
+                  {it.a}
+                </Typography>
+              </Disclosure>
             ))}
           </Box>
         </Box>

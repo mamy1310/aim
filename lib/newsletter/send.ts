@@ -4,6 +4,7 @@ import { getEmailTranslations } from '@/lib/i18n/emails';
 import { DAY_MS, startOfUtcDay } from '@/lib/newsletter/day';
 import { filterRecipientsByLevel, listNewsletterRecipients } from '@/lib/newsletter/recipients';
 import { renderIssueEmail } from '@/lib/newsletter/issue-email';
+import { issueContent } from '@/lib/newsletter/issues';
 
 export type SendResult =
   | { ok: true; recipientCount: number }
@@ -27,12 +28,7 @@ export async function sendIssue(
 ): Promise<SendResult> {
   const issue = await prisma.newsletterIssue.findUnique({
     where: { id: issueId },
-    include: {
-      items: {
-        orderBy: { order: 'asc' },
-        include: { summary: { include: { article: { include: { source: true } } } } },
-      },
-    },
+    include: issueContent,
   });
 
   if (!issue) return { ok: false, error: 'not_found' };

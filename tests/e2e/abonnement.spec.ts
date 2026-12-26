@@ -65,6 +65,7 @@ test.describe('parcours abonnement', () => {
 
     await page.goto('/dashboard');
     await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
+    await expect(page.getByTestId('recent-issues')).toBeVisible();
 
     await page.goto('/account');
     await page.getByTestId('account-billing').click();

@@ -91,7 +91,6 @@
     },
     "faq": {
       "kicker": "Questions fréquentes",
-      "title": "Les réponses honnêtes, sans détour.",
       "items": [
         {
           "q": "Faut-il déjà savoir coder pour s'inscrire ?",
@@ -158,12 +157,14 @@
     "newsletter": {
       "title": "La Quotidienne",
       "headline": "Reçois l'essentiel de l'IA chaque jour.",
-      "body": "Un seul article par jour, celui qui compte vraiment. La newsletter finance les cours gratuits.",
+      "body": "Un article par jour sur l'actualité chaude de l'IA. Ces newsletters financent les cours gratuits.",
       "price": "2,99 € / mois",
       "detail": "Sans engagement",
       "subscribe": "S'abonner",
       "preview": "Voir un aperçu",
-      "subscribedHeadline": "Ton abonnement à La Quotidienne"
+      "subscribedHeadline": "Ton abonnement à La Quotidienne",
+      "recentTitle": "Tes éditions des 7 derniers jours",
+      "recentEmpty": "Aucune édition envoyée pour ton niveau ces 7 derniers jours."
     },
     "actions": {
       "title": "Prochaines actions",

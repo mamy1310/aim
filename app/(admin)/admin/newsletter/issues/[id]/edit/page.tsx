@@ -6,6 +6,7 @@ import Typography from '@mui/material/Typography';
 import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { levelKey } from '@/lib/levels';
+import { issueContent } from '@/lib/newsletter/issues';
 
 import ArticleBody from '../../../../../../_components/ArticleBody';
 import IssueEditor from '../../../../../_components/IssueEditor';
@@ -26,12 +27,7 @@ export default async function IssueEditPage({ params }: Props) {
 
   const issue = await prisma.newsletterIssue.findUnique({
     where: { id },
-    include: {
-      items: {
-        orderBy: { order: 'asc' },
-        include: { summary: { include: { article: { include: { source: true } } } } },
-      },
-    },
+    include: issueContent,
   });
 
   if (!issue) notFound();

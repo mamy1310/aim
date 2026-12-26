@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { prisma } from '@/lib/db';
+import { listRecentIssues } from '@/lib/newsletter/issues';
 import { runAutoSendJob, sendIssue } from '@/lib/newsletter/send';
 
 const batches: { to: string | string[]; subject: string; text: string; html: string }[][] = [];
@@ -55,15 +56,15 @@ async function seedSubscriber(
   });
 }
 
-async function seedIssue(level: number, intendedSendAt = NOW) {
+async function seedIssue(level: number, intendedSendAt = NOW, key = String(level)) {
   const source = await prisma.newsletterSource.create({
-    data: { name: 'Officiel', rssUrl: `https://officiel.test/${level}`, category: 'OFFICIAL' },
+    data: { name: 'Officiel', rssUrl: `https://officiel.test/${key}`, category: 'OFFICIAL' },
   });
 
   const article = await prisma.newsletterArticle.create({
     data: {
       sourceId: source.id,
-      sourceUrl: `https://officiel.test/article-${level}`,
+      sourceUrl: `https://officiel.test/article-${key}`,
       title: 'Titre original',
       publishedAt: NOW,
       status: 'SUMMARIZED',
@@ -236,5 +237,64 @@ describe('job D, envoi automatique', () => {
 
     expect(await runAutoSendJob(NOW)).toEqual({ sent: [] });
     expect(batches).toHaveLength(1);
+  });
+});
+
+describe('editions des 7 derniers jours', () => {
+  const daysAgo = (days: number) => new Date(NOW.getTime() - days * 24 * 60 * 60 * 1000);
+
+  async function seedSentIssue(level: number, days: number, status: 'SENT' | 'DRAFT' = 'SENT') {
+    const issue = await seedIssue(level, NOW, `${level}-${days}`);
+    await prisma.newsletterIssue.update({
+      where: { id: issue.id },
+      data: { status, createdAt: daysAgo(days) },
+    });
+    return issue.id;
+  }
+
+  const received = async (userId: string) =>
+    (await listRecentIssues(userId, NOW)).map(({ id }) => id);
+
+  it('liste les editions du niveau de l abonne, de la plus recente a la plus ancienne', async () => {
+    const user = await seedSubscriber('niveau2@example.com', 2);
+    await seedSentIssue(1, 0);
+    const today = await seedSentIssue(2, 0);
+    const oldest = await seedSentIssue(2, 6);
+    await seedSentIssue(2, 7);
+
+    expect(await received(user.id)).toEqual([today, oldest]);
+  });
+
+  it('retient le niveau de repli des jours sans article du niveau', async () => {
+    const user = await seedSubscriber('niveau1@example.com', 1);
+    const fallback = await seedSentIssue(2, 1);
+    await seedSentIssue(3, 1);
+
+    expect(await received(user.id)).toEqual([fallback]);
+  });
+
+  it('compte un brouillon dans les niveaux du jour sans jamais l afficher', async () => {
+    const user = await seedSubscriber('niveau2@example.com', 2);
+    await seedSentIssue(1, 0);
+    await seedSentIssue(2, 0, 'DRAFT');
+
+    expect(await received(user.id)).toEqual([]);
+  });
+
+  it('ignore une edition envoyee dont l article a ete supprime', async () => {
+    const user = await seedSubscriber('tout@example.com', null);
+    await seedSentIssue(1, 0);
+    await prisma.newsletterArticle.deleteMany();
+
+    expect(await received(user.id)).toEqual([]);
+  });
+
+  it('ne montre rien a qui ne recoit pas la newsletter', async () => {
+    const unpaid = await seedSubscriber('impaye@example.com', null, { status: 'canceled' });
+    const left = await seedSubscriber('desabonne@example.com', null, { unsubscribed: true });
+    await seedSentIssue(1, 0);
+
+    expect(await received(unpaid.id)).toEqual([]);
+    expect(await received(left.id)).toEqual([]);
   });
 });

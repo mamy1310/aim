@@ -8,8 +8,12 @@ import Typography from '@mui/material/Typography';
 
 import { requireUser } from '@/lib/auth/guards';
 import { getDashboardData } from '@/lib/courses/dashboard';
+import { formatLongDay } from '@/lib/i18n/format';
+import { listRecentIssues } from '@/lib/newsletter/issues';
 import { getNewsletterState } from '@/lib/newsletter/state';
 import { displayName, formatDateLine } from '@/lib/user';
+import ArticleBody from '../../_components/ArticleBody';
+import Disclosure from '../../_components/Disclosure';
 import Illustration from '../../_components/Illustration';
 import { ArrowRightIcon, CheckIcon, ChevronRightIcon } from '../../_components/icons';
 import { levelKey } from '@/lib/levels';
@@ -35,11 +39,44 @@ export default async function DashboardPage() {
   const tc = await getTranslations('common');
   const format = await getFormatter();
   const tn = await getTranslations('newsletter');
-  const [{ courses, badges }, newsletterState] = await Promise.all([
+  const te = await getTranslations('emails.issue');
+  const tcat = await getTranslations('emails.categories');
+  const [{ courses, badges }, newsletterState, recentIssues] = await Promise.all([
     getDashboardData(user.id),
     getNewsletterState(user.id),
+    listRecentIssues(user.id),
   ]);
   const canSubscribe = newsletterState === 'none';
+  const receiving = newsletterState === 'receiving';
+
+  const stateBadge = (
+    <Box
+      component="span"
+      data-testid={`newsletter-state-${newsletterState}`}
+      sx={{
+        ...mono,
+        display: 'inline-flex',
+        alignItems: 'center',
+        gap: 1,
+        fontSize: '11px',
+        letterSpacing: '0.06em',
+        color: 'text.secondary',
+      }}
+    >
+      <Box
+        component="span"
+        aria-hidden
+        sx={{
+          width: 8,
+          height: 8,
+          borderRadius: '999px',
+          bgcolor: receiving ? 'success.main' : 'text.disabled',
+          boxShadow: '0 0 0 3px var(--mui-palette-dividerSoft)',
+        }}
+      />
+      {tn(`states.${newsletterState}`)}
+    </Box>
+  );
 
   const course = courses[0];
   const actionItems = [
@@ -463,103 +500,158 @@ export default async function DashboardPage() {
 
       <Box component="section" id="newsletter" sx={blockSx}>
         <Box sx={wrap}>
-          <Typography
-            variant="h2"
-            component="h2"
-            sx={{ fontSize: 'clamp(1.375rem, 3.5vw, 1.625rem)', mb: 2.5 }}
-          >
-            {t('newsletter.title')}
-          </Typography>
-
           <Box
-            component="article"
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
-              gap: { xs: 2.25, sm: 3.5 },
-              alignItems: { sm: 'center' },
-              p: '22px 22px 24px',
-              bgcolor: 'background.paper',
-              border: '1px solid',
-              borderColor: 'divider',
-              borderRadius: '16px',
-            }}
+            component="header"
+            sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 2.5, flexWrap: 'wrap' }}
           >
-            <Box>
-              <Box
-                component="span"
-                data-testid={`newsletter-state-${newsletterState}`}
-                sx={{
-                  ...mono,
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: 1,
-                  fontSize: '11px',
-                  letterSpacing: '0.06em',
-                  color: 'text.secondary',
-                  mb: 1.25,
-                }}
-              >
-                <Box
-                  component="span"
-                  aria-hidden
-                  sx={{
-                    width: 8,
-                    height: 8,
-                    borderRadius: '999px',
-                    bgcolor: newsletterState === 'receiving' ? 'success.main' : 'text.disabled',
-                    boxShadow: '0 0 0 3px var(--mui-palette-dividerSoft)',
-                  }}
-                />
-                {tn(`states.${newsletterState}`)}
-              </Box>
+            <Typography
+              variant="h2"
+              component="h2"
+              sx={{ fontSize: 'clamp(1.375rem, 3.5vw, 1.625rem)' }}
+            >
+              {t('newsletter.title')}
+            </Typography>
+            {receiving ? stateBadge : null}
+          </Box>
+
+          {receiving ? (
+            <Box data-testid="recent-issues">
               <Typography
                 component="h3"
-                sx={{
-                  ...serif,
-                  fontSize: '22px',
-                  fontWeight: 500,
-                  letterSpacing: '-0.01em',
-                  mb: 0.75,
-                }}
+                sx={{ ...serif, fontSize: '19px', fontWeight: 500, mb: 1.5 }}
               >
-                {canSubscribe ? t('newsletter.headline') : t('newsletter.subscribedHeadline')}
+                {t('newsletter.recentTitle')}
               </Typography>
-              <Typography sx={{ fontSize: '14.5px', color: 'text.secondary', maxWidth: '56ch' }}>
-                {canSubscribe ? t('newsletter.body') : tn(`stateDetails.${newsletterState}`)}
-              </Typography>
-              <Box
-                sx={{
-                  mt: 1.25,
-                  fontSize: '13px',
-                  color: 'text.secondary',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 1.75,
-                  flexWrap: 'wrap',
-                }}
-              >
-                <Box component="span">{t('newsletter.price')}</Box>
-                <Box component="span" sx={{ color: 'text.disabled' }}>
-                  ·
+
+              {recentIssues.length === 0 ? (
+                <Typography sx={{ fontSize: '15px', color: 'text.secondary' }}>
+                  {t('newsletter.recentEmpty')}
+                </Typography>
+              ) : (
+                <Box
+                  sx={{
+                    px: '18px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    borderRadius: '16px',
+                    bgcolor: 'background.paper',
+                  }}
+                >
+                  {recentIssues.map(({ id, createdAt, intro, summary }) => (
+                    <Disclosure
+                      key={id}
+                      heading="h4"
+                      testId={`recent-issue-${id}`}
+                      title={
+                        <Box component="span" sx={{ display: 'grid', gap: 0.5, minWidth: 0 }}>
+                          <Box
+                            component="span"
+                            sx={{
+                              ...mono,
+                              fontSize: '10.5px',
+                              letterSpacing: '0.06em',
+                              color: 'text.disabled',
+                            }}
+                          >
+                            {formatLongDay(createdAt)} · {tc(levelKey(summary.level))} ·{' '}
+                            {tcat(summary.category)}
+                          </Box>
+                          <Box
+                            component="span"
+                            sx={{ ...serif, fontSize: '17px', fontWeight: 500, lineHeight: 1.3 }}
+                          >
+                            {summary.titleLocalized}
+                          </Box>
+                        </Box>
+                      }
+                    >
+                      <Box sx={{ maxWidth: '68ch' }}>
+                        {intro ? (
+                          <Typography sx={{ fontSize: '14.5px', lineHeight: 1.6, mb: 2.25 }}>
+                            {intro}
+                          </Typography>
+                        ) : null}
+                        <ArticleBody
+                          summary={summary.summary}
+                          example={summary.example}
+                          sourceLabel={`${te('readOriginal')} · ${summary.article.source.name}`}
+                          sourceUrl={summary.article.sourceUrl}
+                        />
+                      </Box>
+                    </Disclosure>
+                  ))}
                 </Box>
-                <Box component="span">{t('newsletter.detail')}</Box>
+              )}
+            </Box>
+          ) : (
+            <Box
+              component="article"
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: { xs: '1fr', sm: '1fr auto' },
+                gap: { xs: 2.25, sm: 3.5 },
+                alignItems: { sm: 'center' },
+                p: '22px 22px 24px',
+                bgcolor: 'background.paper',
+                border: '1px solid',
+                borderColor: 'divider',
+                borderRadius: '16px',
+              }}
+            >
+              <Box>
+                <Box sx={{ mb: 1.25 }}>{stateBadge}</Box>
+                <Typography
+                  component="h3"
+                  sx={{
+                    ...serif,
+                    fontSize: '22px',
+                    fontWeight: 500,
+                    letterSpacing: '-0.01em',
+                    mb: 0.75,
+                  }}
+                >
+                  {canSubscribe ? t('newsletter.headline') : t('newsletter.subscribedHeadline')}
+                </Typography>
+                <Typography
+                  sx={{
+                    fontSize: '14.5px',
+                    color: 'text.secondary',
+                    maxWidth: '56ch',
+                  }}
+                >
+                  {canSubscribe ? t('newsletter.body') : tn(`stateDetails.${newsletterState}`)}
+                </Typography>
+                <Box
+                  sx={{
+                    mt: 1.25,
+                    fontSize: '13px',
+                    color: 'text.secondary',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: 1.75,
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <Box component="span">{t('newsletter.price')}</Box>
+                  <Box component="span" sx={{ color: 'text.disabled' }}>
+                    ·
+                  </Box>
+                  <Box component="span">{t('newsletter.detail')}</Box>
+                </Box>
+              </Box>
+
+              <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
+                {canSubscribe ? (
+                  <Button href="/newsletter" variant="contained" size="small">
+                    {t('newsletter.subscribe')}
+                  </Button>
+                ) : null}
+                <Button href="/newsletter" variant="outlined" size="small" sx={ghostSx}>
+                  {t('newsletter.preview')}
+                </Button>
               </Box>
             </Box>
-
-            <Box sx={{ display: 'flex', gap: 1.25, flexWrap: 'wrap' }}>
-              <Button
-                href={canSubscribe ? '/newsletter' : '/account/billing'}
-                variant="contained"
-                size="small"
-              >
-                {canSubscribe ? t('newsletter.subscribe') : tn('manage')}
-              </Button>
-              <Button href="/newsletter" variant="outlined" size="small" sx={ghostSx}>
-                {t('newsletter.preview')}
-              </Button>
-            </Box>
-          </Box>
+          )}
         </Box>
       </Box>
 
