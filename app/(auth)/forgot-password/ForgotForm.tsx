@@ -7,6 +7,7 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import { forgotPasswordAction } from '@/lib/auth/actions';
+import { emailSchema } from '@/lib/auth/schemas';
 import { runAction } from '@/lib/client-action';
 
 import { MailIcon } from '../../_components/icons';
@@ -15,8 +16,6 @@ import { Field } from '../_components/fields';
 import { AuthSubmit } from '../_components/buttons';
 import AuthHead from '../_components/AuthHead';
 import { inlineLinkSx } from '../_components/swap';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function ForgotForm() {
   const t = useTranslations('auth.forgot');
@@ -31,7 +30,7 @@ export default function ForgotForm() {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!EMAIL_RE.test(email.trim())) {
+    if (!emailSchema.safeParse(email).success) {
       setError(t('emailInvalid'));
       return;
     }

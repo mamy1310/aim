@@ -343,7 +343,7 @@
     },
     "security": {
       "passwordTitle": "Mot de passe",
-      "passwordDesc": "Choisis un mot de passe d'au moins huit caractères. On te conseille de ne pas le réutiliser ailleurs.",
+      "passwordDesc": "Choisis un mot de passe d'au moins 10 caractères, avec une lettre et un chiffre. On te conseille de ne pas le réutiliser ailleurs.",
       "current": "Mot de passe actuel",
       "currentPlaceholder": "••••••••",
       "new": "Nouveau mot de passe",

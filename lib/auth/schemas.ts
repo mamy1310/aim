@@ -1,40 +1,43 @@
-import { z } from 'zod';
+// zod/mini: these schemas also run in the browser. The full build weighs 390 kB there, and its
+// objects probe `new Function`, which the CSP forbids.
+import * as z from 'zod/mini';
 
-export const PASSWORD_MIN_LENGTH = 10;
+const PASSWORD_MIN_LENGTH = 10;
 
-export const emailSchema = z.string().trim().toLowerCase().email();
+export const emailSchema = z.string().check(z.trim(), z.toLowerCase(), z.email());
 
-export const passwordSchema = z
-  .string()
-  .min(PASSWORD_MIN_LENGTH)
-  .refine((value) => /[a-zA-Z]/.test(value) && /\d/.test(value), {
-    message: 'password_needs_letter_and_digit',
-  });
+export const passwordSchema = z.string().check(
+  z.minLength(PASSWORD_MIN_LENGTH),
+  z.refine((value) => /[a-zA-Z]/.test(value) && /\d/.test(value)),
+);
+
+const nameSchema = z.string().check(z.trim(), z.minLength(1), z.maxLength(120));
+const requiredSchema = z.string().check(z.minLength(1));
 
 export const registerSchema = z.object({
-  name: z.string().trim().min(1).max(120),
+  name: nameSchema,
   email: emailSchema,
   password: passwordSchema,
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1),
+  password: requiredSchema,
 });
 
 export const forgotPasswordSchema = z.object({ email: emailSchema });
 
 export const resetPasswordSchema = z.object({
-  token: z.string().length(32),
+  token: z.string().check(z.length(32)),
   password: passwordSchema,
 });
 
 export const profileSchema = z.object({
-  name: z.string().trim().min(1).max(120),
+  name: nameSchema,
   email: emailSchema,
 });
 
 export const changePasswordSchema = z.object({
-  current: z.string().min(1),
+  current: requiredSchema,
   next: passwordSchema,
 });

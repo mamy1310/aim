@@ -8,7 +8,7 @@ import Link from '@mui/material/Link';
 
 import { resetPasswordAction } from '@/lib/auth/actions';
 import { runAction } from '@/lib/client-action';
-import { PASSWORD_MIN_LENGTH } from '@/lib/auth/schemas';
+import { passwordSchema } from '@/lib/auth/schemas';
 
 import { PasswordField, PasswordStrength } from '../../_components/fields';
 import { AuthSubmit } from '../../_components/buttons';
@@ -30,11 +30,7 @@ export default function ResetForm({ token }: { token: string }) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     let ok = true;
-    if (
-      password.length < PASSWORD_MIN_LENGTH ||
-      !/[a-zA-Z]/.test(password) ||
-      !/\d/.test(password)
-    ) {
+    if (!passwordSchema.safeParse(password).success) {
       setPwError(true);
       ok = false;
     }

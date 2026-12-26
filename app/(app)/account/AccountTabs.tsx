@@ -15,7 +15,7 @@ import {
   revokeOtherSessionsAction,
   updateProfileAction,
 } from '@/lib/auth/actions';
-import { PASSWORD_MIN_LENGTH } from '@/lib/auth/schemas';
+import { passwordSchema } from '@/lib/auth/schemas';
 import { updateMaxLevelAction } from '@/lib/newsletter/actions';
 import { deleteAccountAction } from '@/lib/account/actions';
 import { runAction } from '@/lib/client-action';
@@ -512,7 +512,7 @@ function SecurityPanel({
           <Button
             size="small"
             variant="contained"
-            disabled={!current || pw.length < PASSWORD_MIN_LENGTH || pw !== confirm}
+            disabled={!current || !passwordSchema.safeParse(pw).success || pw !== confirm}
             onClick={async () => {
               const result = await runAction(() => changePasswordAction({ current, next: pw }));
               if (!result.ok) {

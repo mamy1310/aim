@@ -10,13 +10,11 @@ import Checkbox from '@mui/material/Checkbox';
 import { registerAction } from '@/lib/auth/actions';
 import { runAction } from '@/lib/client-action';
 import { DEFAULT_PATH } from '@/lib/auth/next-path';
-import { PASSWORD_MIN_LENGTH } from '@/lib/auth/schemas';
+import { emailSchema, passwordSchema } from '@/lib/auth/schemas';
 
 import { Field, PasswordField, PasswordStrength, OrDivider } from '../_components/fields';
 import { AuthSubmit, GoogleButton } from '../_components/buttons';
 import SwapLink, { inlineLinkSx } from '../_components/swap';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean }) {
   const t = useTranslations('auth.register');
@@ -48,9 +46,8 @@ export default function RegisterForm({ googleEnabled }: { googleEnabled: boolean
     const next: typeof errors = {};
     if (!firstName.trim()) next.firstName = t('firstNameRequired');
     if (!lastName.trim()) next.lastName = t('lastNameRequired');
-    if (!EMAIL_RE.test(email.trim())) next.email = t('emailInvalid');
-    if (password.length < PASSWORD_MIN_LENGTH || !/[a-zA-Z]/.test(password) || !/\d/.test(password))
-      next.password = true;
+    if (!emailSchema.safeParse(email).success) next.email = t('emailInvalid');
+    if (!passwordSchema.safeParse(password).success) next.password = true;
     if (!confirm) next.confirm = t('confirmRequired');
     else if (confirm !== password) next.confirm = t('confirmMismatch');
     if (!terms) next.terms = true;

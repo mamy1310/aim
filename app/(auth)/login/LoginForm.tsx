@@ -7,14 +7,13 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 
 import { loginAction } from '@/lib/auth/actions';
+import { emailSchema } from '@/lib/auth/schemas';
 import { runAction } from '@/lib/client-action';
 
 import { AlertCircleIcon } from '../../_components/icons';
 import { Field, PasswordField, OrDivider } from '../_components/fields';
 import { AuthSubmit, GoogleButton } from '../_components/buttons';
 import SwapLink, { inlineLinkSx } from '../_components/swap';
-
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginForm({
   googleEnabled,
@@ -40,7 +39,7 @@ export default function LoginForm({
     e.preventDefault();
     setBanner(null);
     let ok = true;
-    if (!EMAIL_RE.test(email.trim())) {
+    if (!emailSchema.safeParse(email).success) {
       setEmailError(tc('emailInvalid'));
       ok = false;
     }
