@@ -6,7 +6,6 @@ import InitColorSchemeScript from '@mui/material/InitColorSchemeScript';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 
-import CookieBanner from './_components/CookieBanner';
 import ThemeRegistry from './ThemeRegistry';
 import './globals.css';
 
@@ -55,10 +54,7 @@ export default async function RootLayout({
         <InitColorSchemeScript attribute="class" nonce={nonce} />
         <AppRouterCacheProvider options={{ enableCssLayer: true, nonce }}>
           <NextIntlClientProvider locale={locale} messages={messages}>
-            <ThemeRegistry>
-              {children}
-              <CookieBanner />
-            </ThemeRegistry>
+            <ThemeRegistry>{children}</ThemeRegistry>
           </NextIntlClientProvider>
         </AppRouterCacheProvider>
       </body>

@@ -951,7 +951,7 @@
           "body": [
             "Exécution du contrat : gestion du compte, de la progression et de l'abonnement.",
             "Intérêt légitime : sécurité du service, prévention des abus de connexion.",
-            "Consentement : envoi de la newsletter après confirmation explicite de l'adresse, et mesure d'audience si elle est acceptée."
+            "Obligation légale : conservation des données de facturation."
           ]
         },
         {
@@ -990,35 +990,35 @@
     },
     "cookies": {
       "title": "Politique cookies",
-      "description": "Cookies utilisés par AIm et modalités de choix.",
+      "description": "Cookies et stockage local utilisés par AIm.",
       "sections": [
         {
-          "heading": "Cookies nécessaires",
+          "heading": "Cookie de session",
           "body": [
             "Un cookie de session est déposé lors de la connexion. Il permet de rester authentifié et ne peut pas être désactivé sans empêcher l'accès au compte. Sa durée de vie est de trente jours."
           ]
         },
         {
-          "heading": "Mesure d'audience",
+          "heading": "Préférence d'affichage",
           "body": [
-            "Aucune mesure d'audience n'est active à ce jour. Si elle est mise en place, elle ne sera déposée qu'après acceptation explicite depuis la bannière de choix, et pourra être refusée sans conséquence sur l'accès au service."
+            "Le choix du thème clair ou sombre est enregistré dans le stockage local du navigateur. Il sert uniquement à afficher le site comme tu l'as choisi."
           ]
         },
         {
-          "heading": "Modifier son choix",
+          "heading": "Ni mesure d'audience ni publicité",
           "body": [
-            "Le choix exprimé dans la bannière est conservé dans le navigateur. Effacer les données du site réaffiche la bannière au prochain passage."
+            "AIm ne dépose aucun traceur de mesure d'audience, de publicité ou de réseau social. Le paiement se fait sur le site de Stripe, qui applique sa propre politique cookies."
+          ]
+        },
+        {
+          "heading": "Consentement",
+          "body": [
+            "Ces traceurs sont strictement nécessaires au service ou servent un choix que tu as fait : ils sont dispensés de consentement par l'article 82 de la loi Informatique et Libertés. Aucun bandeau de choix n'est donc affiché.",
+            "Si une mesure d'audience soumise à consentement est ajoutée, ton accord sera demandé avant tout dépôt, et tu pourras la refuser sans conséquence sur l'accès au service."
           ]
         }
       ]
     }
-  },
-  "cookies": {
-    "title": "Cookies",
-    "body": "AIm dépose un cookie nécessaire à la connexion. La mesure d'audience, elle, n'est activée que si tu l'acceptes.",
-    "accept": "Tout accepter",
-    "refuse": "Nécessaires uniquement",
-    "more": "Politique cookies"
   },
   "errors": {
     "notFound": {
