@@ -116,7 +116,7 @@
     },
     "footer": {
       "tagline": "L'intelligence artificielle, expliquée sans détour.",
-      "links": ["Mentions légales", "CGV", "Confidentialité", "Cookies"],
+      "links": ["Mentions légales", "CGU et CGV", "Confidentialité", "Cookies"],
       "copyright": "© 2026 AIm.",
       "hosting": "AIm utilise l'IA (DeepSeek) pour résumer les articles de la newsletter, sous supervision humaine. Le contenu des cours est rédigé à la main."
     }
@@ -249,7 +249,7 @@
       "confirmPlaceholder": "Retape le même mot de passe",
       "confirmRequired": "Retape ton mot de passe pour confirmer.",
       "confirmMismatch": "Les deux mots de passe ne correspondent pas. Vérifie la saisie.",
-      "terms": "J'accepte les <cgv>CGV</cgv> et la <privacy>politique de confidentialité</privacy>.",
+      "terms": "J'accepte les <cgv>conditions générales</cgv> et j'ai lu la <privacy>politique de confidentialité</privacy>.",
       "submit": "Créer mon compte",
       "submitLoading": "Création du compte…",
       "swap": "Déjà un compte ? <link>Se connecter</link>"
@@ -836,7 +836,7 @@
     "checkoutTerms": "Je demande l'accès immédiat à La Quotidienne et je renonce expressément à mon droit de rétractation de quatorze jours. J'accepte les [conditions générales]({url})."
   },
   "legal": {
-    "updated": "Dernière mise à jour : juin 2026",
+    "updated": "Dernière mise à jour : novembre 2026",
     "mentions": {
       "title": "Mentions légales",
       "description": "Éditeur, hébergeur et contact du site AIm.",
@@ -876,13 +876,35 @@
       ]
     },
     "cgv": {
-      "title": "Conditions générales de vente",
-      "description": "Conditions applicables à l'abonnement à la newsletter quotidienne d'AIm.",
+      "title": "Conditions générales d'utilisation et de vente",
+      "description": "Conditions applicables au compte AIm, aux cours gratuits et à l'abonnement à la newsletter quotidienne.",
       "sections": [
         {
           "heading": "Objet",
           "body": [
-            "Les présentes conditions régissent l'abonnement à la newsletter quotidienne d'AIm, éditée par Rakotoarisoa Andrianirina Mamitiana. Les cours et les attestations de complétion sont gratuits et ne relèvent pas de ces conditions."
+            "Les présentes conditions régissent l'utilisation du site AIm, édité par Rakotoarisoa Andrianirina Mamitiana, et l'abonnement payant à sa newsletter quotidienne, La Quotidienne.",
+            "La création d'un compte vaut acceptation des conditions d'utilisation. La souscription de l'abonnement vaut acceptation des conditions de vente."
+          ]
+        },
+        {
+          "heading": "Compte",
+          "body": [
+            "La création d'un compte est gratuite. L'utilisateur fournit une adresse e-mail valide ainsi que ses prénom et nom réels, qui figurent sur ses attestations. Il garde son mot de passe confidentiel et répond de l'usage de son compte.",
+            "L'utilisateur peut supprimer son compte à tout moment depuis son espace personnel. Un compte sans connexion pendant trois ans est supprimé automatiquement, sauf abonnement en cours ou terminé depuis moins de trois ans."
+          ]
+        },
+        {
+          "heading": "Cours et attestations",
+          "body": [
+            "Les cours, les quiz et les attestations sont gratuits. Une attestation est délivrée quand le quiz d'un cours est réussi. Toute personne disposant de son lien de vérification peut la consulter, avec les prénom et nom du titulaire, l'intitulé du cours et la date de délivrance.",
+            "Une attestation certifie la réussite d'un quiz en ligne. Elle ne constitue pas une certification professionnelle."
+          ]
+        },
+        {
+          "heading": "Usage du service",
+          "body": [
+            "L'utilisateur s'interdit toute tentative d'accès non autorisé, toute collecte automatisée des contenus et tout usage contraire à la loi. En cas de manquement, l'éditeur peut suspendre ou supprimer le compte, après en avoir informé l'utilisateur, sauf urgence.",
+            "Le site est fourni en l'état. L'éditeur s'efforce d'en assurer la disponibilité, sans la garantir."
           ]
         },
         {
@@ -940,32 +962,33 @@
         {
           "heading": "Données collectées",
           "body": [
-            "Compte : adresse e-mail, nom affiché, mot de passe sous forme de condensat, date de confirmation de l'adresse.",
-            "Apprentissage : cours suivis, leçons terminées, tentatives de quiz, attestations délivrées.",
-            "Abonnement : identifiant client et identifiant d'abonnement Stripe, statut du paiement, préférence de niveau. Aucune coordonnée bancaire n'est stockée par AIm.",
-            "Technique : cookie de session nécessaire au fonctionnement du compte."
+            "Compte : adresse e-mail, prénom et nom, mot de passe sous forme de condensat, date de confirmation de l'adresse, date de dernière connexion. En cas de connexion avec Google : identifiant du compte Google et jetons de connexion.",
+            "Apprentissage : cours suivis, leçons terminées, tentatives de quiz, attestations délivrées. La page de vérification d'une attestation, accessible à toute personne qui en a le lien, affiche tes prénom et nom, l'intitulé du cours et la date de délivrance.",
+            "Abonnement : identifiants client et abonnement Stripe, statut du paiement, préférence de niveau. Aucune coordonnée bancaire n'est stockée par AIm : elles sont saisies directement chez Stripe.",
+            "Technique : cookie de session nécessaire au fonctionnement du compte, adresse IP lors des tentatives de connexion pour bloquer les attaques par force brute."
           ]
         },
         {
           "heading": "Finalités et bases légales",
           "body": [
-            "Exécution du contrat : gestion du compte, de la progression et de l'abonnement.",
+            "Exécution du contrat : gestion du compte, des cours, des attestations et de l'abonnement, envoi de la newsletter aux abonnés.",
             "Intérêt légitime : sécurité du service, prévention des abus de connexion.",
             "Obligation légale : conservation des données de facturation."
           ]
         },
         {
-          "heading": "Intelligence artificielle et hébergement des données",
+          "heading": "Intelligence artificielle",
           "body": [
-            "Les résumés de la newsletter sont générés via l'API DeepSeek, dont les serveurs sont hébergés en Chine.",
-            "Seul du contenu public est transmis à DeepSeek : le titre et le texte des articles issus de flux RSS publics. Aucune donnée personnelle d'utilisateur n'est jamais transmise à DeepSeek.",
+            "Les résumés de la newsletter sont générés via l'API DeepSeek, dont les serveurs sont hébergés en Chine, pays qui ne bénéficie pas d'une décision d'adéquation de la Commission européenne.",
+            "Seul du contenu public est transmis à DeepSeek : le titre, la source, la date et le texte des articles issus de flux RSS publics. Ces articles peuvent citer des personnalités publiques, comme tout article de presse. Aucune donnée concernant les utilisateurs d'AIm (compte, adresse e-mail, progression, abonnement) n'est transmise à DeepSeek.",
             "Aucune autre intelligence artificielle n'est utilisée par l'application. Le contenu des cours est rédigé à la main, en dehors de l'application."
           ]
         },
         {
-          "heading": "Sous-traitants",
+          "heading": "Sous-traitants et transferts hors de l'Union européenne",
           "body": [
-            "Vercel pour l'hébergement de l'application, Supabase pour la base de données, Resend pour l'envoi des e-mails, Stripe pour le paiement, DeepSeek pour la génération des résumés."
+            "Vercel pour l'hébergement de l'application, Supabase pour la base de données, Resend pour l'envoi des e-mails. Stripe traite les données de paiement en tant que responsable de traitement indépendant, selon sa propre politique de confidentialité.",
+            "Lorsque ces prestataires traitent des données hors de l'Union européenne, notamment aux États-Unis, le transfert repose sur le cadre de protection des données UE-États-Unis (Data Privacy Framework) ou sur les clauses contractuelles types de la Commission européenne, prévues par leurs accords de traitement des données."
           ]
         },
         {
