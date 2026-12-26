@@ -8,7 +8,7 @@ function genericAnswer(title: string) {
     titleLocalized: `Résumé simulé : ${title}`.slice(0, 80),
     summary:
       "Ce texte remplace la réponse du service d'IA pendant les essais en local. Il ne décrit pas le contenu réel de l'article.",
-    whyItMatters: 'Il permet de suivre tout le parcours de la newsletter sans service payant.',
+    example: 'Suivre tout le parcours de la newsletter sans service payant.',
     category: 'OTHER',
     level: 1,
     skipReason: null,

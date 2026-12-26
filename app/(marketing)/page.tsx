@@ -3,13 +3,13 @@ import { getTranslations } from 'next-intl/server';
 
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 
-import { ArrowUpRightIcon, CheckIcon, PlusIcon } from '../_components/icons';
+import ArticleBody from '../_components/ArticleBody';
+import { CheckIcon, PlusIcon } from '../_components/icons';
 import { container, ghostSx, serif } from '../_components/styles';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -404,69 +404,12 @@ export default async function LandingPage() {
                 <Typography variant="h3" component="h3" sx={{ mb: 1.75, letterSpacing: '-0.01em' }}>
                   {t('newsletter.preview.title')}
                 </Typography>
-                <Typography
-                  sx={{
-                    fontSize: '14.5px',
-                    lineHeight: 1.6,
-                    color: 'text.secondary',
-                    mb: 2.25,
-                  }}
-                >
-                  {t('newsletter.preview.summary')}
-                </Typography>
-
-                <Box
-                  sx={{
-                    borderLeft: '2px solid',
-                    borderColor: 'secondary.main',
-                    pl: 1.75,
-                    py: 0.5,
-                    mb: 2.25,
-                  }}
-                >
-                  <Typography
-                    variant="overline"
-                    sx={{
-                      display: 'block',
-                      color: 'secondary.main',
-                      letterSpacing: '0.08em',
-                      fontWeight: 500,
-                      mb: 0.75,
-                    }}
-                  >
-                    {t('newsletter.preview.whyLabel')}
-                  </Typography>
-                  <Typography
-                    sx={{
-                      fontSize: '14px',
-                      color: 'text.primary',
-                      lineHeight: 1.55,
-                    }}
-                  >
-                    {t('newsletter.preview.why')}
-                  </Typography>
-                </Box>
-
-                <Link
-                  href="#"
-                  underline="none"
-                  sx={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: 0.75,
-                    fontSize: '13px',
-                    color: 'text.primary',
-                    borderBottom: '1px solid',
-                    borderColor: 'divider',
-                    pb: '1px',
-                    '&:hover': { borderColor: 'text.disabled' },
-                  }}
-                >
-                  {t('newsletter.preview.source')}
-                  <Box component="span" sx={{ display: 'inline-flex', fontSize: '12px' }}>
-                    <ArrowUpRightIcon />
-                  </Box>
-                </Link>
+                <ArticleBody
+                  summary={t('newsletter.preview.summary')}
+                  example={t('newsletter.preview.example')}
+                  sourceLabel={t('newsletter.preview.source')}
+                  sourceUrl="#"
+                />
               </Box>
 
               <Box

@@ -1,13 +1,13 @@
 import { notFound } from 'next/navigation';
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
-import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { levelKey } from '@/lib/levels';
 
+import ArticleBody from '../../../../../../_components/ArticleBody';
 import IssueEditor from '../../../../../_components/IssueEditor';
 import { mono, serif } from '../../../../../../_components/styles';
 
@@ -82,18 +82,14 @@ export default async function IssueEditPage({ params }: Props) {
           <Typography sx={{ ...serif, fontSize: '20px', fontWeight: 500 }}>
             {summary.titleLocalized}
           </Typography>
-          <Typography sx={{ fontSize: '15px' }}>{summary.summary}</Typography>
-          <Typography sx={{ fontSize: '15px', color: 'text.secondary' }}>
-            {t('whyItMatters')} : {summary.whyItMatters}
-          </Typography>
-          <Link
-            href={summary.article.sourceUrl}
-            target="_blank"
-            underline="none"
-            sx={{ fontSize: '13.5px', color: 'text.secondary', wordBreak: 'break-all' }}
-          >
-            {t('sourceLink')} : {summary.article.source.name} · {summary.article.sourceUrl}
-          </Link>
+          <Box>
+            <ArticleBody
+              summary={summary.summary}
+              example={summary.example}
+              sourceLabel={`${t('sourceLink')} : ${summary.article.source.name} · ${summary.article.sourceUrl}`}
+              sourceUrl={summary.article.sourceUrl}
+            />
+          </Box>
         </Box>
       ) : null}
     </>

@@ -23,9 +23,9 @@ export const ARTICLES: MockArticle[] = [
     answer: {
       titleLocalized: 'Un assistant de lecture qui montre le passage dont il se sert',
       summary:
-        'Une équipe de recherche présente un assistant qui répond à des questions sur un document en désignant le passage utilisé. Lors des essais, les lecteurs ont repéré deux fois plus souvent les réponses fausses.',
-      whyItMatters:
-        'Voir la source permet de contrôler une réponse au lieu de la croire sur parole, un réflexe utile avec tous les assistants.',
+        'Ce chatbot (agent conversationnel) répond à des questions sur un document en désignant le passage utilisé. Lors des essais, les lecteurs ont repéré deux fois plus souvent les réponses fausses.',
+      example:
+        'Demander la durée de préavis prévue par un contrat, puis relire la clause citée avant de répondre à son bailleur.',
       category: 'PRODUCT',
       level: 1,
       skipReason: null,
@@ -38,11 +38,11 @@ export const ARTICLES: MockArticle[] = [
     content:
       '<p>This tutorial builds a small test set from your own documents and compares two models on it. Public benchmarks rarely reflect your real use.</p>',
     answer: {
-      titleLocalized: 'Comparer deux modèles sur ses propres documents',
+      titleLocalized: 'Créer son propre benchmark en dix minutes',
       summary:
-        'Un tutoriel montre comment préparer un petit jeu de questions à partir de ses documents, puis comparer deux modèles dessus. Les classements publics reflètent rarement un usage réel.',
-      whyItMatters:
-        'Un modèle bien classé peut rater votre besoin : quelques questions bien choisies suffisent à le savoir.',
+        'Un benchmark (test de référence) compare deux modèles sur les mêmes questions. Le tutoriel montre comment préparer le sien à partir de ses documents, car les classements publics reflètent rarement un usage réel.',
+      example:
+        'Envoyer vingt questions de clients à deux modèles avec le même prompt (instruction donnée au modèle), puis compter les bonnes réponses.',
       category: 'TOOLING',
       level: 2,
       skipReason: null,
@@ -55,11 +55,11 @@ export const ARTICLES: MockArticle[] = [
     content:
       '<p>We reduce the quadratic cost of self-attention to near-linear above 100k tokens, with a small drop on retrieval benchmarks.</p>',
     answer: {
-      titleLocalized: 'Lire de très longs documents avec moins de calculs',
+      titleLocalized: 'La sparse attention pour lire de très longs documents',
       summary:
-        "Des chercheurs limitent les calculs nécessaires quand un modèle lit un texte très long. La vitesse gagnée coûte une légère perte de précision en recherche d'information.",
-      whyItMatters:
-        "Ces travaux déterminent si un assistant peut lire un rapport entier plutôt qu'un extrait.",
+        "La sparse attention (attention parcimonieuse) compare chaque mot à quelques autres seulement, au lieu de tous. Au-delà de 100 000 tokens (jetons, des morceaux de mots), le calcul coûte bien moins cher, avec une légère perte de précision en recherche d'information.",
+      example:
+        'Poser une question sur un contrat de plusieurs centaines de pages en un seul prompt (instruction donnée au modèle), sans découper le document.',
       category: 'RESEARCH_PAPER',
       level: 3,
       skipReason: null,

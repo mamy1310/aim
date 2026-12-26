@@ -112,7 +112,7 @@ export async function createDraftIssue() {
       articleId: article.id,
       titleLocalized: 'Un article de test',
       summary: 'Un resume court pour les tests.',
-      whyItMatters: 'Ce que cela change pour un debutant.',
+      example: 'Ce que cela change pour un debutant.',
       category: 'PRODUCT',
       level: 1,
       model: 'deepseek-v4-flash',

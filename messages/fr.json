@@ -32,7 +32,7 @@
       "eyebrow": "Cours gratuits · newsletter quotidienne",
       "titleLead": "Apprendre l'IA, ",
       "titleEm": "à ton rythme.",
-      "lede": "Des cours gratuits qui partent de zéro, sans jargon ni prérequis technique. De la première notion aux usages avancés, tu comprends vraiment comment ça marche.",
+      "lede": "Des cours gratuits qui partent de zéro, sans prérequis technique. De la première notion aux usages avancés, tu comprends vraiment comment ça marche.",
       "ctaPrimary": "Commencer gratuitement",
       "ctaSecondary": "Voir les cours",
       "checks": [
@@ -66,7 +66,7 @@
     "newsletter": {
       "kicker": "La Quotidienne AIm",
       "title": "Suivre l'IA sans y passer tes journées.",
-      "lede": "Un seul article par édition : la nouveauté qui compte, résumée clairement, remise dans son contexte, avec ce qu'elle change concrètement.",
+      "lede": "Un seul article par édition : la nouveauté qui compte, expliquée très simplement, avec un exemple concret.",
       "price": "2,99 €",
       "per": "par mois, sans engagement",
       "bullets": [
@@ -82,9 +82,8 @@
         "date": "jeu. 21 mai",
         "kicker": "Édition n° 412 · Modèles ouverts",
         "title": "Mistral publie un petit modèle pensé pour tourner sur un ordinateur portable",
-        "summary": "L'éditeur français a mis en ligne hier un modèle de 3 milliards de paramètres, librement réutilisable, qui peut fonctionner hors-ligne sur un Mac récent ou un PC équipé d'une carte graphique modeste. Les premiers tests indépendants le placent au niveau de modèles deux fois plus gros sur la rédaction et la traduction.",
-        "whyLabel": "Pourquoi c'est important",
-        "why": "Faire tourner un modèle sur sa propre machine, c'est ne plus dépendre d'un service en ligne pour des tâches sensibles : courriers, comptes-rendus, données personnelles. Pour beaucoup d'utilisateurs et de petites entreprises, c'est la première fois que ce scénario devient réaliste sans matériel spécialisé.",
+        "summary": "L'éditeur français a mis en ligne hier un modèle de 3 milliards de paramètres (valeurs réglées pendant l'entraînement), qui fonctionne hors ligne sur un PC équipé d'un GPU (processeur graphique) modeste. Les premiers benchmarks (tests de référence) le placent au niveau de modèles deux fois plus gros en rédaction et en traduction.",
+        "example": "Résumer un courrier ou un compte-rendu confidentiel avec un prompt (instruction donnée au modèle), sans envoyer le document à un service en ligne.",
         "source": "Lire la source originale",
         "footReason": "Reçu parce que tu es abonné à AIm",
         "footUnsub": "Se désabonner"
@@ -450,7 +449,7 @@
       "footer": "Message automatique envoyé à l'administrateur d'AIm."
     },
     "issue": {
-      "whyItMatters": "Pourquoi c'est important :",
+      "example": "Exemple :",
       "source": "Source :",
       "readOriginal": "Lire l'article original",
       "aiNotice": "Résumé assisté par IA, validé manuellement.",
@@ -719,7 +718,6 @@
         "delete": "Supprimer l'édition",
         "deleteConfirm": "Supprimer cette édition ?",
         "preview": "Contenu envoyé",
-        "whyItMatters": "Pourquoi c'est important",
         "sourceLink": "Article original",
         "alreadySent": "Cette édition a déjà été envoyée, elle n'est plus modifiable."
       },
@@ -802,6 +800,7 @@
       "Filtre par niveau de difficulté",
       "Désabonnement en un clic"
     ],
+    "example": "Exemple",
     "cta": "M'abonner",
     "ctaLoading": "Redirection en cours",
     "manage": "Gérer mon abonnement",

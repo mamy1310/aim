@@ -75,7 +75,7 @@ async function seedIssue(level: number, intendedSendAt = NOW) {
       articleId: article.id,
       titleLocalized: 'Un modele compact arrive',
       summary: 'Un resume court et factuel.',
-      whyItMatters: 'Ce que cela change pour un debutant.',
+      example: 'Ce que cela change pour un debutant.',
       category: 'MODEL_RELEASE',
       level,
       model: 'deepseek-v4-flash',

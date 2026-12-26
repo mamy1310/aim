@@ -59,7 +59,7 @@ export async function summarizeAndStore(
         articleId: article.id,
         titleLocalized: outcome.payload.titleLocalized,
         summary: outcome.payload.summary,
-        whyItMatters: outcome.payload.whyItMatters,
+        example: outcome.payload.example,
         category: outcome.payload.category,
         level: outcome.payload.level,
         model: outcome.model,

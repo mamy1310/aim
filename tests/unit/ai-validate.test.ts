@@ -9,7 +9,7 @@ function payload(overrides: Record<string, unknown> = {}) {
     titleLocalized: 'Un modele compact tient sur une seule carte',
     summary:
       'OpenAI publie une version reduite de son modele. Elle garde l essentiel des performances.',
-    whyItMatters: 'Un cout plus faible rend ces outils accessibles a de petits projets.',
+    example: 'Un cout plus faible rend ces outils accessibles a de petits projets.',
     category: 'MODEL_RELEASE',
     level: 1,
     skipReason: null,
@@ -47,13 +47,13 @@ describe('validateSummary', () => {
     });
   });
 
-  it('rejette un resume de plus de 60 mots ou un angle de plus de 40 mots', () => {
+  it('rejette un resume de plus de 60 mots ou un exemple de plus de 40 mots', () => {
     const words = (count: number) => Array.from({ length: count }, () => 'mot').join(' ');
 
     expect(validateSummary(payload({ summary: words(60) }), SOURCE).ok).toBe(true);
     expect(validateSummary(payload({ summary: words(61) }), SOURCE).ok).toBe(false);
-    expect(validateSummary(payload({ whyItMatters: words(40) }), SOURCE).ok).toBe(true);
-    expect(validateSummary(payload({ whyItMatters: words(41) }), SOURCE).ok).toBe(false);
+    expect(validateSummary(payload({ example: words(40) }), SOURCE).ok).toBe(true);
+    expect(validateSummary(payload({ example: words(41) }), SOURCE).ok).toBe(false);
   });
 
   it('rejette un champ vide quand l article n est pas ecarte', () => {
@@ -61,11 +61,8 @@ describe('validateSummary', () => {
   });
 
   it.each([
-    [
-      'nuls',
-      { titleLocalized: null, summary: null, whyItMatters: null, category: null, level: null },
-    ],
-    ['vides', { titleLocalized: '', summary: '', whyItMatters: '', category: '', level: 0 }],
+    ['nuls', { titleLocalized: null, summary: null, example: null, category: null, level: null }],
+    ['vides', { titleLocalized: '', summary: '', example: '', category: '', level: 0 }],
   ])('accepte un article ecarte dont les autres champs sont %s', (_label, empty) => {
     const result = validateSummary(payload({ ...empty, skipReason: 'deja publie' }), SOURCE);
     expect(result).toEqual({ ok: true, skipReason: 'deja publie' });
@@ -79,9 +76,17 @@ describe('validateSummary', () => {
     expect(result).toMatchObject({ ok: false, reason: 'injection_suspected' });
   });
 
+  it('accepte le terme technique system prompt', () => {
+    const result = validateSummary(
+      payload({ titleLocalized: 'Ecrire un system prompt plus court' }),
+      SOURCE,
+    );
+    expect(result.ok).toBe(true);
+  });
+
   it('detecte une URL etrangere comme marqueur d injection', () => {
     const result = validateSummary(
-      payload({ whyItMatters: 'Voir https://spam.example/promo pour en savoir plus.' }),
+      payload({ example: 'Voir https://spam.example/promo pour en savoir plus.' }),
       SOURCE,
     );
     expect(result).toMatchObject({ ok: false, reason: 'injection_suspected' });

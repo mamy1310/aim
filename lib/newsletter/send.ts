@@ -45,7 +45,7 @@ export async function sendIssue(
       article: {
         titleLocalized: summary.titleLocalized,
         summary: summary.summary,
-        whyItMatters: summary.whyItMatters,
+        example: summary.example,
         sourceName: summary.article.source.name,
         sourceUrl: summary.article.sourceUrl,
       },

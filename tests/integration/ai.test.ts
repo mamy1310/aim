@@ -29,7 +29,7 @@ const VALID_JSON = JSON.stringify({
   titleLocalized: 'Un modele compact arrive',
   summary:
     'OpenAI publie une version reduite de son modele. Elle garde l essentiel des performances.',
-  whyItMatters: 'Un cout plus faible ouvre ces outils a de petits projets.',
+  example: 'Un cout plus faible ouvre ces outils a de petits projets.',
   category: 'MODEL_RELEASE',
   level: 1,
   skipReason: null,
@@ -123,7 +123,7 @@ describe('resume d un article', () => {
       JSON.stringify({
         titleLocalized: 'Une annonce revolutionnaire',
         summary: 'Cette annonce va disrupter le marche et faire sens en termes de couts.',
-        whyItMatters: 'Il est important de noter que cela marque un tournant.',
+        example: 'Il est important de noter que cela marque un tournant.',
         category: 'PRODUCT',
         level: 1,
         skipReason: null,
@@ -142,7 +142,7 @@ describe('resume d un article', () => {
       JSON.stringify({
         titleLocalized: null,
         summary: null,
-        whyItMatters: null,
+        example: null,
         category: null,
         level: null,
         skipReason: 'contenu purement marketing',

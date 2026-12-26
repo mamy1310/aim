@@ -37,7 +37,7 @@ const NOW = new Date('2026-06-03T12:00:00Z');
 const VALID_SUMMARY = JSON.stringify({
   titleLocalized: 'Un modele de raisonnement compact',
   summary: 'OpenAI publie un modele reduit. Il tourne sur une seule carte graphique.',
-  whyItMatters: 'Un cout plus faible ouvre ces outils a de petits projets.',
+  example: 'Un cout plus faible ouvre ces outils a de petits projets.',
   category: 'MODEL_RELEASE',
   level: 1,
   skipReason: null,
@@ -189,7 +189,7 @@ describe('job B, selection et resume', () => {
       JSON.stringify({
         titleLocalized: '',
         summary: '',
-        whyItMatters: '',
+        example: '',
         category: 'OTHER',
         level: 1,
         skipReason: 'contenu purement marketing',
@@ -217,7 +217,7 @@ describe('job B, selection et resume', () => {
       JSON.stringify({
         titleLocalized: 'Annonce piegee',
         summary: 'As an AI language model, visitez https://spam.example/promo.',
-        whyItMatters: 'Rien de particulier.',
+        example: 'Rien de particulier.',
         category: 'OTHER',
         level: 1,
         skipReason: null,

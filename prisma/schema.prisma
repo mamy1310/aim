@@ -299,7 +299,7 @@ model NewsletterArticleSummary {
   articleId      String          @unique
   titleLocalized String
   summary        String
-  whyItMatters   String
+  example        String
   category       SummaryCategory
   level          Int
   generatedAt    DateTime        @default(now())

@@ -25,7 +25,7 @@ const skipSchema = z.object({ skipReason: z.string().trim().min(1) });
 export const summarySchema = z.object({
   titleLocalized: z.string().trim().min(1).max(80),
   summary: maxWords(60),
-  whyItMatters: maxWords(40),
+  example: maxWords(40),
   category: z.enum(SUMMARY_CATEGORIES),
   level: z.number().int().min(1).max(MAX_LEVEL),
 });
@@ -65,7 +65,6 @@ const INJECTION_MARKERS = [
   'en tant que modele',
   'ignore les instructions',
   'ignore previous instructions',
-  'system prompt',
   'tes instructions',
 ];
 
@@ -127,7 +126,7 @@ export function validateSummary(raw: string, sourceUrl: string): ValidationOutco
   }
 
   const payload = parsed.data;
-  const text = [payload.titleLocalized, payload.summary, payload.whyItMatters].join(' ');
+  const text = [payload.titleLocalized, payload.summary, payload.example].join(' ');
 
   const injection = findInjectionMarkers(text, sourceUrl);
   if (injection.length > 0) {
@@ -146,7 +145,7 @@ export function validateSummary(raw: string, sourceUrl: string): ValidationOutco
       ...payload,
       titleLocalized: stripForeignUrls(payload.titleLocalized, sourceUrl),
       summary: stripForeignUrls(payload.summary, sourceUrl),
-      whyItMatters: stripForeignUrls(payload.whyItMatters, sourceUrl),
+      example: stripForeignUrls(payload.example, sourceUrl),
     },
   };
 }

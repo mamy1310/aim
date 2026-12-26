@@ -11,7 +11,7 @@ export type IssueEmailInput = {
   article: {
     titleLocalized: string;
     summary: string;
-    whyItMatters: string;
+    example: string;
     sourceName: string;
     sourceUrl: string;
   };
@@ -31,7 +31,7 @@ export function renderIssueEmail(input: IssueEmailInput): { html: string; text: 
     paragraphs: [
       t('aiNotice'),
       article.summary,
-      `${t('whyItMatters')} ${article.whyItMatters}`,
+      `${t('example')} ${article.example}`,
       `${t('source')} ${article.sourceName}`,
     ],
     cta: { label: t('readOriginal'), url: article.sourceUrl },
