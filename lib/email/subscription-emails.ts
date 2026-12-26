@@ -12,7 +12,7 @@ export async function sendDoubleOptInEmail(to: string, token: string): Promise<v
     ...renderEmail({
       preheader: t('preheader'),
       heading: t('heading'),
-      paragraphs: [t('body')],
+      paragraphs: [t('body'), t('withdrawal', { url: `${env.siteUrl}/cgv` })],
       cta: { label: t('cta'), url: `${env.siteUrl}/api/newsletter/confirm/${token}` },
       footer: t('footer'),
     }),

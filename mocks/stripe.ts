@@ -15,12 +15,17 @@ type Checkout = {
   userId: string;
   successUrl: string;
   cancelUrl: string;
+  terms: string;
 };
 
 const checkouts = new Map<string, Checkout>();
 const portals = new Map<string, { customer: string; returnUrl: string }>();
 
 const subscriptionIdOf = (customer: string) => `sub_mock_${customer}`;
+
+// Stripe renders the markdown links of custom_text; the input is already escaped.
+const markdownLinks = (text: string) =>
+  text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2">$1</a>');
 
 function subscription(customer: string, overrides: Record<string, unknown> = {}) {
   const now = Math.floor(Date.now() / 1000);
@@ -123,6 +128,7 @@ export const stripeRoutes: Route[] = [
         userId: form.get('client_reference_id') ?? '',
         successUrl: form.get('success_url') ?? SITE_URL,
         cancelUrl: form.get('cancel_url') ?? SITE_URL,
+        terms: form.get('custom_text[terms_of_service_acceptance][message]') ?? '',
       });
       return json({ ...object, url: `${MOCKS_URL}/checkout/${object.id}` });
     },
@@ -171,7 +177,10 @@ export const stripeRoutes: Route[] = [
       return page(
         'Paiement Stripe (simulé)',
         `<p><strong>Newsletter AIm</strong> : 2,99 € TTC par mois</p>
-        ${button(`/checkout/${id}/pay`, 'Payer 2,99 €')}
+        <form method="post" action="/checkout/${escapeHtml(id)}/pay">
+          <p><label><input type="checkbox" required> ${markdownLinks(escapeHtml(checkout.terms))}</label></p>
+          <button>Payer 2,99 €</button>
+        </form>
         <p><a href="${escapeHtml(checkout.cancelUrl)}">Annuler et revenir au site</a></p>`,
       );
     },

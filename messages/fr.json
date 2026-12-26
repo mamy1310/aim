@@ -480,7 +480,8 @@
       "heading": "Confirme ton abonnement",
       "body": "Ton paiement est enregistré. Confirme ton adresse pour commencer à recevoir la newsletter quotidienne. Sans cette confirmation, aucun envoi ne part.",
       "cta": "Confirmer mon abonnement",
-      "footer": "Tu peux te désabonner à tout moment depuis le lien présent dans chaque envoi."
+      "footer": "Tu peux te désabonner à tout moment depuis le lien présent dans chaque envoi.",
+      "withdrawal": "Tu as demandé l'accès immédiat à La Quotidienne et renoncé à ton droit de rétractation de quatorze jours, comme le prévoit l'article L221-28 du code de la consommation. Conditions générales : {url}"
     },
     "paymentFailed": {
       "subject": "Ton paiement n'a pas abouti",
@@ -829,7 +830,8 @@
       "waitingConfirmation": "Ton abonnement est actif : confirme ton adresse via le lien reçu par e-mail pour recevoir les envois.",
       "unsubscribed": "Tu ne reçois plus les envois, mais ton paiement continue. Pour l'arrêter, gère ton abonnement depuis ton compte.",
       "paymentIssue": "Ton dernier paiement n'a pas abouti. Mets à jour ton moyen de paiement depuis ton compte pour recevoir les envois."
-    }
+    },
+    "checkoutTerms": "Je demande l'accès immédiat à La Quotidienne et je renonce expressément à mon droit de rétractation de quatorze jours. J'accepte les [conditions générales]({url})."
   },
   "legal": {
     "updated": "Dernière mise à jour : juin 2026",
@@ -902,7 +904,8 @@
         {
           "heading": "Droit de rétractation",
           "body": [
-            "Conformément à l'article L221-28 du code de la consommation, le droit de rétractation de quatorze jours ne s'applique pas aux contenus numériques dont l'exécution a commencé avec l'accord exprès du consommateur. En souscrivant, l'abonné demande l'exécution immédiate du service et renonce à son droit de rétractation."
+            "Conformément à l'article L221-28 du code de la consommation, le droit de rétractation de quatorze jours ne s'applique pas aux contenus numériques dont l'exécution a commencé après l'accord préalable exprès du consommateur et son renoncement exprès à ce droit.",
+            "Avant le paiement, l'abonné coche une case par laquelle il demande l'exécution immédiate du service et renonce à son droit de rétractation. Cet accord lui est confirmé dans l'e-mail envoyé après la souscription."
           ]
         },
         {

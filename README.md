@@ -127,7 +127,10 @@ récurrent mensuel de 2,99 euros. Relever `STRIPE_SECRET_KEY`,
 vers `https://<domaine>/api/stripe/webhook` en s'abonnant à `checkout.session.completed`,
 `customer.subscription.created`, `customer.subscription.updated`,
 `customer.subscription.deleted`, `invoice.payment_failed` et `invoice.payment_succeeded`, puis
-relever `STRIPE_WEBHOOK_SECRET`. Activer Stripe Tax si la facturation avec TVA est souhaitée.
+relever `STRIPE_WEBHOOK_SECRET`. Renseigner l'URL des conditions générales
+(`https://<domaine>/cgv`) dans Paramètres > Informations publiques : sans elle, le paiement, qui
+fait cocher la renonciation au droit de rétractation, est refusé par Stripe. Activer Stripe Tax si
+la facturation avec TVA est souhaitée.
 En production, ne pas définir `STRIPE_API_BASE` : cette variable ne sert qu'à viser stripe-mock.
 
 ### 3. Resend

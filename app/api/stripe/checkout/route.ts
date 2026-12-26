@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getTranslations } from 'next-intl/server';
 
 import { getSessionUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
@@ -38,6 +39,16 @@ export async function POST() {
     client_reference_id: user.id,
     metadata: { userId: user.id },
     line_items: [{ price: env.stripePriceId, quantity: 1 }],
+    // Express waiver of the withdrawal right (code de la consommation, L221-28).
+    // Needs a terms of service URL in the Stripe Dashboard, Settings > Public details.
+    consent_collection: { terms_of_service: 'required' },
+    custom_text: {
+      terms_of_service_acceptance: {
+        message: (await getTranslations('newsletter'))('checkoutTerms', {
+          url: `${env.siteUrl}/cgv`,
+        }),
+      },
+    },
     success_url: `${env.siteUrl}/account/billing?success=1`,
     cancel_url: `${env.siteUrl}/account/billing?canceled=1`,
   });
