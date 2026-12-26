@@ -2,6 +2,7 @@ import 'dotenv/config';
 
 import { hash } from 'bcryptjs';
 
+import { generateToken } from '@/lib/auth/tokens';
 import { prisma } from '@/lib/db';
 import { type SourceCategory } from '@/lib/generated/prisma/enums';
 
@@ -63,6 +64,40 @@ async function seedCourse({ data, lessons, questions }: CourseSeed) {
   }
 }
 
+// Never updates an existing subscription, so a second run keeps a cancellation or an unsubscribe.
+async function seedSubscription(user: { id: string; stripeCustomerId: string | null }) {
+  const now = new Date();
+  const stripeCustomerId = user.stripeCustomerId ?? `cus_seed_${user.id}`;
+  // Same id as the simulated billing portal, so its buttons act on this subscription.
+  const stripeSubscriptionId = `sub_mock_${stripeCustomerId}`;
+
+  await prisma.user.update({
+    where: { id: user.id },
+    data: {
+      stripeCustomerId,
+      newsletterSubscription: {
+        upsert: {
+          update: {},
+          create: { confirmed: true, confirmedAt: now, confirmToken: generateToken() },
+        },
+      },
+      stripeSubscriptions: {
+        upsert: {
+          where: { stripeSubscriptionId },
+          update: {},
+          create: {
+            stripeSubscriptionId,
+            stripePriceId: process.env.STRIPE_PRICE_ID ?? '',
+            status: 'active',
+            currentPeriodStart: now,
+            currentPeriodEnd: new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000),
+          },
+        },
+      },
+    },
+  });
+}
+
 async function main() {
   const passwordHash = await hash('motdepasse1', 12);
 
@@ -78,7 +113,7 @@ async function main() {
     },
   });
 
-  await prisma.user.upsert({
+  const student = await prisma.user.upsert({
     where: { email: 'etudiant@aim.local' },
     update: {},
     create: {
@@ -88,6 +123,7 @@ async function main() {
       emailVerified: new Date(),
     },
   });
+  await seedSubscription(student);
 
   for (const source of SOURCES) {
     await prisma.newsletterSource.upsert({

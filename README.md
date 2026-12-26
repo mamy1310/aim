@@ -24,7 +24,7 @@ pnpm dev
 ```
 
 L'application démarre sur http://localhost:3000 sans aucune clé d'API réelle. Comptes du seed :
-`admin@aim.local` et `etudiant@aim.local`, mot de passe `motdepasse1`.
+`admin@aim.local` et `etudiant@aim.local` (déjà abonné à La Quotidienne), mot de passe `motdepasse1`.
 
 ### Services simulés
 
