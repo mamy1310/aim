@@ -49,12 +49,12 @@ jamais pour un build de production.
 3. Abonnement : page La Quotidienne, « M'abonner », « Payer 2,99 € », puis confirmer l'abonnement
    depuis l'e-mail reçu. Le portail permet de faire échouer un prélèvement ou de résilier.
 4. Newsletter : dans le simulateur, lancer `newsletter-fetch`, `newsletter-summarize` puis
-   `newsletter-build`. L'e-mail « Brouillon de newsletter à valider » mène à l'éditeur : relire,
-   « Valider et envoyer », puis lire l'édition dans la boîte de réception.
+   `newsletter-build`. Un e-mail « Brouillon de newsletter à valider » par niveau mène à l'éditeur :
+   relire, « Valider et envoyer », puis lire l'édition dans la boîte de réception.
 5. Envoi automatique : démarrer avec `AUTO_SEND_DELAY_HOURS=0 pnpm dev`, puis lancer
    `newsletter-autosend` après `newsletter-build`.
 
-Un seul résumé est produit par jour (UTC) : pour rejouer l'étape 4 le même jour, relancer
+Un seul résumé par niveau est produit par jour (UTC) : pour rejouer l'étape 4 le même jour, relancer
 `pnpm db:reset`.
 
 ### Tests

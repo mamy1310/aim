@@ -11,7 +11,6 @@ function payload(overrides: Record<string, unknown> = {}) {
       'OpenAI publie une version reduite de son modele. Elle garde l essentiel des performances.',
     example: 'Un cout plus faible rend ces outils accessibles a de petits projets.',
     category: 'MODEL_RELEASE',
-    level: 1,
     skipReason: null,
     ...overrides,
   });
@@ -33,20 +32,6 @@ describe('validateSummary', () => {
     expect(result).toMatchObject({ ok: false, reason: 'schema_invalid' });
   });
 
-  it('rejette un niveau inferieur a un', () => {
-    expect(validateSummary(payload({ level: 0 }), SOURCE)).toMatchObject({
-      ok: false,
-      reason: 'schema_invalid',
-    });
-  });
-
-  it('rejette un niveau absent de l echelle de l application', () => {
-    expect(validateSummary(payload({ level: 4 }), SOURCE)).toMatchObject({
-      ok: false,
-      reason: 'schema_invalid',
-    });
-  });
-
   it('rejette un resume de plus de 60 mots ou un exemple de plus de 40 mots', () => {
     const words = (count: number) => Array.from({ length: count }, () => 'mot').join(' ');
 
@@ -61,8 +46,8 @@ describe('validateSummary', () => {
   });
 
   it.each([
-    ['nuls', { titleLocalized: null, summary: null, example: null, category: null, level: null }],
-    ['vides', { titleLocalized: '', summary: '', example: '', category: '', level: 0 }],
+    ['nuls', { titleLocalized: null, summary: null, example: null, category: null }],
+    ['vides', { titleLocalized: '', summary: '', example: '', category: '' }],
   ])('accepte un article ecarte dont les autres champs sont %s', (_label, empty) => {
     const result = validateSummary(payload({ ...empty, skipReason: 'deja publie' }), SOURCE);
     expect(result).toEqual({ ok: true, skipReason: 'deja publie' });

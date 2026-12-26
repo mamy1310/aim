@@ -108,13 +108,16 @@ describe('envoi d une edition', () => {
     const issue = await seedIssue(2);
     const result = await sendIssue(issue.id, { autoSent: false }, NOW);
 
-    expect(result).toEqual({ ok: true, recipientCount: 1 });
-    expect(batches[0].map((message) => message.to)).toEqual(['tout@example.com']);
+    expect(result).toEqual({ ok: true, recipientCount: 2 });
+    expect(batches[0].map((message) => message.to).sort()).toEqual([
+      'niveau1@example.com',
+      'tout@example.com',
+    ]);
 
     const updated = await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: issue.id } });
     expect(updated.status).toBe('SENT');
     expect(updated.autoSent).toBe(false);
-    expect(updated.recipientCount).toBe(1);
+    expect(updated.recipientCount).toBe(2);
   });
 
   it('inclut le lien de desabonnement et la mention IA', async () => {
@@ -136,6 +139,7 @@ describe('envoi d une edition', () => {
 
   it('marque l edition envoyee meme sans destinataire', async () => {
     await seedSubscriber('niveau1@example.com', 1);
+    await seedIssue(1);
     const issue = await seedIssue(3);
 
     expect(await sendIssue(issue.id, { autoSent: false }, NOW)).toEqual({
@@ -147,6 +151,49 @@ describe('envoi d une edition', () => {
     const updated = await prisma.newsletterIssue.findUniqueOrThrow({ where: { id: issue.id } });
     expect(updated.status).toBe('SENT');
     expect(updated.recipientCount).toBe(0);
+  });
+
+  it('envoie un seul article a chaque abonne, celui de son niveau', async () => {
+    await seedSubscriber('simple@example.com', null);
+    for (const level of [1, 2, 3]) await seedSubscriber(`niveau${level}@example.com`, level);
+    for (const level of [1, 2, 3]) await seedIssue(level);
+
+    await runAutoSendJob(NOW);
+
+    const sent = batches.flat().map(({ to, text }) => [to, /article-(\d)/.exec(text)?.[1]]);
+    expect(Object.fromEntries(sent)).toEqual({
+      'simple@example.com': '1',
+      'niveau1@example.com': '1',
+      'niveau2@example.com': '2',
+      'niveau3@example.com': '3',
+    });
+    expect(sent).toHaveLength(4);
+  });
+
+  it('donne le niveau 2 aux abonnes de niveau 1 quand le niveau 1 manque', async () => {
+    await seedSubscriber('niveau1@example.com', 1);
+    const [level2, level3] = [await seedIssue(2), await seedIssue(3)];
+
+    expect(await sendIssue(level3.id, { autoSent: false }, NOW)).toMatchObject({
+      recipientCount: 0,
+    });
+    expect(await sendIssue(level2.id, { autoSent: false }, NOW)).toMatchObject({
+      recipientCount: 1,
+    });
+  });
+
+  it('ignore les editions des autres jours pour choisir le niveau', async () => {
+    await seedSubscriber('niveau1@example.com', 1);
+    const yesterday = await seedIssue(1);
+    await prisma.newsletterIssue.update({
+      where: { id: yesterday.id },
+      data: { createdAt: new Date(Date.now() - 48 * 60 * 60 * 1000) },
+    });
+    const issue = await seedIssue(2);
+
+    expect(await sendIssue(issue.id, { autoSent: false }, NOW)).toMatchObject({
+      recipientCount: 1,
+    });
   });
 
   it('refuse un second envoi', async () => {

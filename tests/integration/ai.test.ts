@@ -22,7 +22,6 @@ const ARTICLE = {
   sourceUrl: 'https://openai.com/index/article',
   publishedAt: new Date('2026-06-03T08:00:00Z'),
   rawContent: '<p>We are releasing a compact model.</p>',
-  maxLevel: 3,
 };
 
 const VALID_JSON = JSON.stringify({
@@ -31,7 +30,6 @@ const VALID_JSON = JSON.stringify({
     'OpenAI publie une version reduite de son modele. Elle garde l essentiel des performances.',
   example: 'Un cout plus faible ouvre ces outils a de petits projets.',
   category: 'MODEL_RELEASE',
-  level: 1,
   skipReason: null,
 });
 
@@ -125,7 +123,6 @@ describe('resume d un article', () => {
         summary: 'Cette annonce va disrupter le marche et faire sens en termes de couts.',
         example: 'Il est important de noter que cela marque un tournant.',
         category: 'PRODUCT',
-        level: 1,
         skipReason: null,
       }),
     ]);
@@ -144,7 +141,6 @@ describe('resume d un article', () => {
         summary: null,
         example: null,
         category: null,
-        level: null,
         skipReason: 'contenu purement marketing',
       }),
     ]);

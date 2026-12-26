@@ -7,7 +7,6 @@ export type SummaryPromptInput = {
   sourceUrl: string;
   publishedAt: Date;
   rawContent: string | null;
-  maxLevel: number;
 };
 
 // Only place where the output language is hardcoded.
@@ -30,7 +29,6 @@ Réponds uniquement par un objet JSON avec ces champs :
 - summary : explication du sujet très simple à comprendre, fidèle à l'article, en deux phrases, 60 mots maximum
 - example : un exemple concret, 40 mots maximum : le cas d'utilisation le plus fréquent, ou une façon d'utiliser le sujet ou de le mettre en œuvre. Si l'article n'en donne pas, choisis un usage courant, sans inventer de chiffre, de produit ni d'entreprise, et sans l'attribuer à l'article. Ne commence pas par le mot « exemple »
 - category : MODEL_RELEASE, RESEARCH_PAPER, PRODUCT, SAFETY_ETHICS, TOOLING ou OTHER
-- level : entier de 1 à {maxLevel}, difficulté de l'article (1 = compréhensible sans bagage technique)
 - skipReason : null, ou une phrase courte si l'article ne doit pas être publié`;
 
 const FEW_SHOT = [
@@ -49,7 +47,6 @@ const FEW_SHOT = [
       example:
         "Résoudre un problème de mathématiques ou corriger un bug (erreur dans un programme) étape par étape, à partir d'un seul prompt (instruction donnée au modèle).",
       category: 'MODEL_RELEASE',
-      level: 1,
       skipReason: null,
     },
   },
@@ -68,19 +65,18 @@ const FEW_SHOT = [
       example:
         'Poser une question sur un contrat de plusieurs centaines de pages en un seul prompt (instruction donnée au modèle), sans découper le document.',
       category: 'RESEARCH_PAPER',
-      level: 3,
       skipReason: null,
     },
   },
 ];
 
-export function buildSystemPrompt(maxLevel: number): string {
+export function buildSystemPrompt(): string {
   const examples = FEW_SHOT.map(
     (example) =>
       `Article : ${example.input.title} (${example.input.sourceName}, ${example.input.sourceUrl})\n<source_content>${example.input.content}</source_content>\nRéponse attendue :\n${JSON.stringify(example.output)}`,
   ).join('\n\n');
 
-  return `${NEWSLETTER_SUMMARY_SYSTEM_PROMPT.replace('{maxLevel}', String(maxLevel))}
+  return `${NEWSLETTER_SUMMARY_SYSTEM_PROMPT}
 
 Exemples de réponses conformes :
 

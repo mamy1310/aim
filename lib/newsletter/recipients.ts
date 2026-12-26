@@ -9,12 +9,23 @@ export type Recipient = {
   confirmToken: string;
 };
 
+// `maxLevel` holds the level the subscriber reads; null means the simplest article of the day.
+// A missing level falls back to the closest one, the lower of the two when they are as close.
+export function levelReceived(maxLevel: number | null, availableLevels: number[]): number {
+  const wanted = maxLevel ?? 1;
+  const [closest] = [...availableLevels].sort(
+    (a, b) => Math.abs(a - wanted) - Math.abs(b - wanted) || a - b,
+  );
+  return closest;
+}
+
 export function filterRecipientsByLevel<T extends { maxLevel: number | null }>(
   subscribers: T[],
   articleLevel: number,
+  availableLevels: number[],
 ): T[] {
   return subscribers.filter(
-    (subscriber) => subscriber.maxLevel === null || subscriber.maxLevel >= articleLevel,
+    ({ maxLevel }) => levelReceived(maxLevel, availableLevels) === articleLevel,
   );
 }
 

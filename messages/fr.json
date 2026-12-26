@@ -336,9 +336,9 @@
       "dirty": "Modifications non enregistrées.",
       "save": "Enregistrer",
       "savedToast": "Profil enregistré.",
-      "maxLevel": "Niveau maximum des articles reçus",
-      "maxLevelAll": "Tous les niveaux",
-      "maxLevelHelp": "Les articles au-delà de ce niveau ne te sont pas envoyés."
+      "maxLevel": "Niveau de ton article du jour",
+      "maxLevelAll": "Le plus simple du jour",
+      "maxLevelHelp": "Si aucun article de ce niveau ne paraît, tu reçois celui du niveau le plus proche, le plus simple en cas d'égalité."
     },
     "security": {
       "passwordTitle": "Mot de passe",
@@ -442,7 +442,7 @@
     "adminDraft": {
       "subject": "Brouillon de newsletter à valider",
       "preheader": "Un brouillon attend ta relecture.",
-      "heading": "Le brouillon du jour est prêt",
+      "heading": "Un brouillon du jour est prêt",
       "body": "Article retenu : {title}",
       "autoSend": "Sans intervention de ta part, l'envoi partira automatiquement le {time} (heure de Paris).",
       "cta": "Relire et valider",
@@ -796,8 +796,7 @@
     "per": "par mois, sans engagement",
     "bullets": [
       "Un seul article par jour, choisi et relu",
-      "Résumé assisté par IA, validé manuellement",
-      "Filtre par niveau de difficulté",
+      "Un article adapté à ton niveau",
       "Désabonnement en un clic"
     ],
     "example": "Exemple",
@@ -878,7 +877,7 @@
         {
           "heading": "Service",
           "body": [
-            "L'abonnement donne accès à un envoi quotidien par courrier électronique, contenant un article de l'actualité de l'intelligence artificielle résumé et remis en contexte. Un abonné peut limiter les envois à un niveau de difficulté maximum depuis son compte."
+            "L'abonnement donne accès à un envoi quotidien par courrier électronique, contenant un article de l'actualité de l'intelligence artificielle résumé et remis en contexte. Un abonné peut choisir le niveau de difficulté de cet article depuis son compte. Si aucun article de ce niveau n'est disponible, celui du niveau le plus proche lui est envoyé."
           ]
         },
         {

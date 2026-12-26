@@ -5,18 +5,23 @@ import Typography from '@mui/material/Typography';
 
 import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
+import { levelKey } from '@/lib/levels';
 
 import { mono, serif } from '../../../../_components/styles';
 
 export default async function IssuesPage() {
   await requireAdmin();
   const t = await getTranslations('admin.newsletter.issues');
+  const tc = await getTranslations('common');
   const ts = await getTranslations('admin.newsletter.statuses');
   const format = await getFormatter();
 
   const issues = await prisma.newsletterIssue.findMany({
     orderBy: { createdAt: 'desc' },
     take: 60,
+    include: {
+      items: { orderBy: { order: 'asc' }, select: { summary: { select: { level: true } } } },
+    },
   });
 
   return (
@@ -45,7 +50,7 @@ export default async function IssuesPage() {
               underline="none"
               sx={{
                 display: 'grid',
-                gridTemplateColumns: { xs: '1fr', md: '1fr auto auto' },
+                gridTemplateColumns: { xs: '1fr', md: '1fr auto auto auto' },
                 gap: 1.5,
                 alignItems: 'center',
                 p: '12px 16px',
@@ -56,6 +61,12 @@ export default async function IssuesPage() {
               }}
             >
               <Box sx={{ fontSize: '15px' }}>{issue.subject}</Box>
+              <Box
+                data-testid={`issue-level-${issue.id}`}
+                sx={{ ...mono, fontSize: '10.5px', color: 'text.secondary' }}
+              >
+                {issue.items[0] ? tc(levelKey(issue.items[0].summary.level)) : null}
+              </Box>
               <Box sx={{ ...mono, fontSize: '10.5px', color: 'text.disabled' }}>
                 {issue.status === 'SENT' && issue.sentAt
                   ? `${t('sentAt')} ${format.dateTime(issue.sentAt, { dateStyle: 'short', timeStyle: 'short' })} · ${t(

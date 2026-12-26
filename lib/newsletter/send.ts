@@ -1,12 +1,24 @@
 import { prisma } from '@/lib/db';
 import { sendBatch } from '@/lib/email/send';
 import { getEmailTranslations } from '@/lib/i18n/emails';
+import { DAY_MS, startOfUtcDay } from '@/lib/newsletter/day';
 import { filterRecipientsByLevel, listNewsletterRecipients } from '@/lib/newsletter/recipients';
 import { renderIssueEmail } from '@/lib/newsletter/issue-email';
 
 export type SendResult =
   | { ok: true; recipientCount: number }
   | { ok: false; error: 'not_found' | 'already_sent' | 'empty_issue' };
+
+// ponytail: an issue built after another one was sent the same day can reach a subscriber who
+// already got the fallback level; log sends per user if that ever happens in practice.
+async function levelsOfTheDay(date: Date): Promise<number[]> {
+  const start = startOfUtcDay(date);
+  const items = await prisma.newsletterIssueItem.findMany({
+    where: { issue: { createdAt: { gte: start, lt: new Date(start.getTime() + DAY_MS) } } },
+    select: { summary: { select: { level: true } } },
+  });
+  return items.map(({ summary }) => summary.level);
+}
 
 export async function sendIssue(
   issueId: string,
@@ -34,7 +46,11 @@ export async function sendIssue(
   const categories = getEmailTranslations('categories');
 
   const subscribers = await listNewsletterRecipients();
-  const recipients = filterRecipientsByLevel(subscribers, summary.level);
+  const recipients = filterRecipientsByLevel(
+    subscribers,
+    summary.level,
+    await levelsOfTheDay(issue.createdAt),
+  );
 
   const messages = recipients.map((recipient) => {
     const { html, text } = renderIssueEmail({

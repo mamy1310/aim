@@ -1,7 +1,6 @@
 import { z } from 'zod';
 
 import { extractUrls, stripForeignUrls } from '@/lib/ai/sanitize';
-import { MAX_LEVEL } from '@/lib/levels';
 
 export const SUMMARY_CATEGORIES = [
   'MODEL_RELEASE',
@@ -27,7 +26,6 @@ export const summarySchema = z.object({
   summary: maxWords(60),
   example: maxWords(40),
   category: z.enum(SUMMARY_CATEGORIES),
-  level: z.number().int().min(1).max(MAX_LEVEL),
 });
 
 export type SummaryPayload = z.infer<typeof summarySchema>;

@@ -1,12 +1,14 @@
 import { prisma } from '@/lib/db';
+import { classifyLevels } from '@/lib/ai/classify';
 import { summarizeArticle, type SummarizeOutcome, type Summarizer } from '@/lib/ai/summarize';
 import type { Prisma } from '@/lib/generated/prisma/client';
-import { selectArticleOfTheDay } from '@/lib/newsletter/select';
+import { startOfUtcDay } from '@/lib/newsletter/day';
+import { shortlistArticles } from '@/lib/newsletter/select';
 import { env } from '@/lib/env';
-import { MAX_LEVEL } from '@/lib/levels';
+import { LEVELS } from '@/lib/levels';
 
 export const CANDIDATE_WINDOW_HOURS = 30;
-export const MAX_CANDIDATES_PER_RUN = 3;
+export const MAX_CANDIDATES_PER_LEVEL = 3;
 
 export type SummarizeJobResult =
   | { status: 'already_done' }
@@ -14,8 +16,7 @@ export type SummarizeJobResult =
   | { status: 'no_candidate' }
   | { status: 'cost_limit_reached' }
   | { status: 'retry_later'; reason: string }
-  | { status: 'failed'; reason: string }
-  | { status: 'summarized'; summaryId: string };
+  | { status: 'done'; levels: Record<number, 'summarized' | 'failed' | 'no_candidate'> };
 
 type ArticleWithSource = Prisma.NewsletterArticleGetPayload<{ include: { source: true } }>;
 
@@ -24,6 +25,7 @@ type StoredOutcome =
 
 export async function summarizeAndStore(
   article: ArticleWithSource,
+  level: number,
   attemptNumber: number,
   provider?: Summarizer,
 ): Promise<StoredOutcome> {
@@ -36,7 +38,6 @@ export async function summarizeAndStore(
       sourceUrl: article.sourceUrl,
       publishedAt: article.publishedAt,
       rawContent: article.rawContent,
-      maxLevel: MAX_LEVEL,
     },
     attemptNumber,
     provider,
@@ -61,7 +62,7 @@ export async function summarizeAndStore(
         summary: outcome.payload.summary,
         example: outcome.payload.example,
         category: outcome.payload.category,
-        level: outcome.payload.level,
+        level,
         model: outcome.model,
       },
     }),
@@ -87,11 +88,15 @@ export async function resummarizeArticle(
   const previousAttempts = await prisma.aIGenerationLog.count({
     where: { metadata: { path: ['articleId'], equals: articleId } },
   });
-  return summarizeAndStore(article, previousAttempts + 1, provider);
-}
+  const attemptNumber = previousAttempts + 1;
 
-function startOfUtcDay(now: Date): Date {
-  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const classified = await classifyLevels([article], attemptNumber, provider);
+  if (classified.status !== 'classified') return classified;
+
+  const level = classified.levels.get(article.id);
+  if (level === undefined) return { status: 'retryable', reason: 'niveau absent de la reponse' };
+
+  return summarizeAndStore(article, level, attemptNumber, provider);
 }
 
 export async function runSummarizeJob(
@@ -99,36 +104,47 @@ export async function runSummarizeJob(
   provider?: Summarizer,
   now = new Date(),
 ): Promise<SummarizeJobResult> {
-  const existing = await prisma.newsletterArticleSummary.findFirst({
+  const today = await prisma.newsletterArticleSummary.findMany({
     where: { generatedAt: { gte: startOfUtcDay(now) } },
-    select: { id: true },
+    select: { level: true },
   });
-  if (existing) return { status: 'already_done' };
+  const missing = LEVELS.filter((level) => !today.some((summary) => summary.level === level));
+  if (missing.length === 0) return { status: 'already_done' };
 
   if (!env.aiSummarizationEnabled) return { status: 'disabled' };
 
   const since = new Date(now.getTime() - CANDIDATE_WINDOW_HOURS * 60 * 60 * 1000);
-  const candidates = await prisma.newsletterArticle.findMany({
-    where: { status: 'PENDING', createdAt: { gte: since } },
-    include: { source: true },
-  });
+  const candidates = shortlistArticles(
+    await prisma.newsletterArticle.findMany({
+      where: { status: 'PENDING', createdAt: { gte: since } },
+      include: { source: true },
+    }),
+  );
+  if (candidates.length === 0) return { status: 'no_candidate' };
 
-  const remaining = [...candidates];
+  const classified = await classifyLevels(candidates, attemptNumber, provider);
+  if (classified.status === 'retryable') {
+    return { status: 'retry_later', reason: classified.reason };
+  }
+  if (classified.status !== 'classified') return classified;
 
-  for (let attempt = 0; attempt < MAX_CANDIDATES_PER_RUN; attempt += 1) {
-    const article = selectArticleOfTheDay(remaining);
-    if (!article) return { status: 'no_candidate' };
+  const levels: Record<number, 'summarized' | 'failed' | 'no_candidate'> = {};
 
-    const outcome = await summarizeAndStore(article, attemptNumber, provider);
+  for (const level of missing) {
+    levels[level] = 'no_candidate';
+    const ranked = candidates.filter(({ id }) => classified.levels.get(id) === level);
 
-    if (outcome.status === 'retryable') return { status: 'retry_later', reason: outcome.reason };
-    if (outcome.status !== 'skipped') return outcome;
+    for (const article of ranked.slice(0, MAX_CANDIDATES_PER_LEVEL)) {
+      const outcome = await summarizeAndStore(article, level, attemptNumber, provider);
 
-    remaining.splice(
-      remaining.findIndex((candidate) => candidate.id === article.id),
-      1,
-    );
+      if (outcome.status === 'retryable') return { status: 'retry_later', reason: outcome.reason };
+      if (outcome.status === 'disabled' || outcome.status === 'cost_limit_reached') return outcome;
+      if (outcome.status === 'skipped') continue;
+
+      levels[level] = outcome.status;
+      break;
+    }
   }
 
-  return { status: 'no_candidate' };
+  return { status: 'done', levels };
 }

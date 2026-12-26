@@ -11,7 +11,8 @@ import {
 import { validateSummary, type SummaryPayload } from '@/lib/ai/validate';
 import { sendCostLimitEmail } from '@/lib/email/admin-emails';
 import { env } from '@/lib/env';
-import { MAX_LEVEL } from '@/lib/levels';
+import type { Prisma } from '@/lib/generated/prisma/client';
+import type { AIPurpose } from '@/lib/generated/prisma/enums';
 
 export type SummarizeOutcome =
   | { status: 'summarized'; payload: SummaryPayload; model: string }
@@ -34,14 +35,14 @@ export async function dailyCostUsd(now = new Date()): Promise<number> {
 }
 
 async function logAttempt(
-  metadata: { articleId: string; httpStatus?: number },
-  attemptNumber: number,
+  { purpose, attemptNumber }: Pick<GenerationRequest<Validation>, 'purpose' | 'attemptNumber'>,
+  metadata: Prisma.InputJsonObject,
   generation: Omit<GenerationResult, 'content'>,
   errorMessage?: string,
 ) {
   await prisma.aIGenerationLog.create({
     data: {
-      purpose: 'NEWSLETTER_SUMMARY',
+      purpose,
       model: generation.model,
       attemptNumber,
       inputTokens: generation.inputTokens,
@@ -60,11 +61,30 @@ async function logAttempt(
   });
 }
 
-export async function summarizeArticle(
-  article: SummaryPromptInput & { id: string },
-  attemptNumber: number,
+type Validation = { ok: true } | { ok: false; reason: string; detail: string };
+
+type GenerationRequest<V extends Validation> = {
+  purpose: AIPurpose;
+  metadata: Prisma.InputJsonObject;
+  attemptNumber: number;
+  systemPrompt: string;
+  userMessage: string;
+  // The second one is used once, when the first answer is malformed.
+  temperatures: [number, number];
+  validate: (raw: string) => V;
+};
+
+export type GenerationOutcome<V extends Validation> =
+  | { status: 'generated'; value: Extract<V, { ok: true }>; model: string }
+  | { status: 'failed'; reason: string }
+  | { status: 'retryable'; reason: string }
+  | { status: 'disabled' }
+  | { status: 'cost_limit_reached' };
+
+export async function generateValidated<V extends Validation>(
+  request: GenerationRequest<V>,
   provider?: Summarizer,
-): Promise<SummarizeOutcome> {
+): Promise<GenerationOutcome<V>> {
   if (!env.aiSummarizationEnabled) return { status: 'disabled' };
 
   const spentUsd = await dailyCostUsd();
@@ -75,13 +95,10 @@ export async function summarizeArticle(
 
   // Built after the kill switch: the provider requires an API key.
   const summarizer = provider ?? new DeepSeekProvider();
-  const systemPrompt = buildSystemPrompt(MAX_LEVEL);
-  const userMessage = buildUserMessage(article);
+  const { metadata, systemPrompt, userMessage, temperatures } = request;
+  let lastReason = '';
 
-  const temperatures = [0.3, 0.1];
-  let lastFailure = '';
-
-  for (const [index, temperature] of temperatures.entries()) {
+  for (const temperature of temperatures) {
     let generation: GenerationResult;
 
     try {
@@ -90,34 +107,54 @@ export async function summarizeArticle(
       const reason = error instanceof Error ? error.message : 'erreur reseau';
       const httpStatus = error instanceof APIError ? error.status : undefined;
       await logAttempt(
-        { articleId: article.id, httpStatus },
-        attemptNumber,
+        request,
+        { ...metadata, httpStatus },
         { inputTokens: 0, outputTokens: 0, cachedInputTokens: 0, model: env.deepseekModel },
         reason,
       );
       return { status: 'retryable', reason };
     }
 
-    const validation = validateSummary(generation.content, article.sourceUrl);
+    const validation: Validation = request.validate(generation.content);
 
     if (validation.ok) {
-      await logAttempt({ articleId: article.id }, attemptNumber, generation);
-
-      if (validation.skipReason !== null) {
-        return { status: 'skipped', reason: validation.skipReason };
-      }
-      return { status: 'summarized', payload: validation.payload, model: generation.model };
+      await logAttempt(request, metadata, generation);
+      return {
+        status: 'generated',
+        value: validation as Extract<V, { ok: true }>,
+        model: generation.model,
+      };
     }
 
-    lastFailure = `${validation.reason}: ${validation.detail}`;
-    await logAttempt({ articleId: article.id }, attemptNumber, generation, lastFailure);
-
-    const worthRetrying =
-      validation.reason === 'invalid_json' || validation.reason === 'schema_invalid';
-    if (!worthRetrying || index === temperatures.length - 1) {
-      return { status: 'failed', reason: validation.reason };
-    }
+    lastReason = validation.reason;
+    await logAttempt(request, metadata, generation, `${lastReason}: ${validation.detail}`);
+    if (lastReason !== 'invalid_json' && lastReason !== 'schema_invalid') break;
   }
 
-  return { status: 'failed', reason: lastFailure };
+  return { status: 'failed', reason: lastReason };
+}
+
+export async function summarizeArticle(
+  article: SummaryPromptInput & { id: string },
+  attemptNumber: number,
+  provider?: Summarizer,
+): Promise<SummarizeOutcome> {
+  const outcome = await generateValidated(
+    {
+      purpose: 'NEWSLETTER_SUMMARY',
+      metadata: { articleId: article.id },
+      attemptNumber,
+      systemPrompt: buildSystemPrompt(),
+      userMessage: buildUserMessage(article),
+      temperatures: [0.3, 0.1],
+      validate: (raw) => validateSummary(raw, article.sourceUrl),
+    },
+    provider,
+  );
+
+  if (outcome.status !== 'generated') return outcome;
+  if (outcome.value.skipReason !== null) {
+    return { status: 'skipped', reason: outcome.value.skipReason };
+  }
+  return { status: 'summarized', payload: outcome.value.payload, model: outcome.model };
 }
