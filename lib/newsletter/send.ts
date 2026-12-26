@@ -62,6 +62,7 @@ export async function sendIssue(
         sourceUrl: summary.article.sourceUrl,
       },
       unsubscribeToken: recipient.confirmToken,
+      autoSent: options.autoSent,
     });
 
     return { to: recipient.email, subject: issue.subject, html, text };

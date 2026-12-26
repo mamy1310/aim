@@ -459,7 +459,9 @@
       "unsubscribe": "Se désabonner",
       "legal": "Mentions légales",
       "site": "Le site AIm",
-      "footer": "Contenu assisté par IA, validé manuellement."
+      "footer": "Contenu assisté par IA, validé manuellement.",
+      "aiNoticeAuto": "Résumé généré par IA, envoyé automatiquement sans relecture humaine.",
+      "footerAuto": "Contenu généré par IA, non relu avant envoi."
     },
     "levels": {
       "1": "Niveau 1",
@@ -911,7 +913,8 @@
         {
           "heading": "Responsabilité",
           "body": [
-            "Les résumés sont produits avec l'assistance d'un modèle d'intelligence artificielle et relus avant envoi. Ils ne constituent ni un conseil professionnel ni une garantie d'exactitude. L'abonné est invité à consulter l'article original, dont le lien figure dans chaque envoi."
+            "Les résumés sont produits avec l'assistance d'un modèle d'intelligence artificielle et relus avant envoi. Si aucune relecture n'a eu lieu à l'heure prévue, l'envoi part automatiquement et le signale en tête du résumé.",
+            "Les résumés ne constituent ni un conseil professionnel ni une garantie d'exactitude. L'abonné est invité à consulter l'article original, dont le lien figure dans chaque envoi."
           ]
         },
         {

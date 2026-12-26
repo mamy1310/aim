@@ -138,6 +138,16 @@ describe('envoi d une edition', () => {
     expect(message.text).not.toMatch(/[—]/);
   });
 
+  it('signale un envoi automatique non relu', async () => {
+    await seedSubscriber('tout@example.com', null);
+    const issue = await seedIssue(1);
+    await sendIssue(issue.id, { autoSent: true }, NOW);
+
+    const { text } = batches[0][0];
+    expect(text).toContain('envoyé automatiquement sans relecture humaine');
+    expect(text).not.toContain('validé manuellement');
+  });
+
   it('marque l edition envoyee meme sans destinataire', async () => {
     await seedSubscriber('niveau1@example.com', 1);
     await seedIssue(1);

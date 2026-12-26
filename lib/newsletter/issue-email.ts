@@ -16,6 +16,8 @@ export type IssueEmailInput = {
     sourceUrl: string;
   };
   unsubscribeToken: string;
+  // Sent without review: the AI Act (article 50) then requires saying so.
+  autoSent: boolean;
 };
 
 export function renderIssueEmail(input: IssueEmailInput): { html: string; text: string } {
@@ -29,13 +31,13 @@ export function renderIssueEmail(input: IssueEmailInput): { html: string; text: 
     heading: article.titleLocalized,
     tags: [input.levelLabel, input.categoryLabel],
     paragraphs: [
-      t('aiNotice'),
+      t(input.autoSent ? 'aiNoticeAuto' : 'aiNotice'),
       article.summary,
       `${t('example')} ${article.example}`,
       `${t('source')} ${article.sourceName}`,
     ],
     cta: { label: t('readOriginal'), url: article.sourceUrl },
-    footer: t('footer'),
+    footer: t(input.autoSent ? 'footerAuto' : 'footer'),
     footerLinks: [
       {
         label: t('unsubscribe'),
