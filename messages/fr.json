@@ -511,8 +511,6 @@
     "start": "Commencer",
     "resume": "Reprendre",
     "review": "Revoir",
-    "aiAssisted": "Contenu assisté par IA, relu manuellement",
-    "handWritten": "Contenu rédigé à la main",
     "detail": {
       "lessons": "Les leçons",
       "quizTitle": "Quiz final",

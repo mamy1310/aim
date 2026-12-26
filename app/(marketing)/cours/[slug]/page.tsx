@@ -59,12 +59,13 @@ export default async function CoursePage({ params }: Props) {
       <Typography sx={{ fontSize: '16.5px', color: 'text.secondary', maxWidth: '62ch' }}>
         {course.description}
       </Typography>
-      <Box
-        sx={{ ...mono, mt: 2, fontSize: '11px', letterSpacing: '0.05em', color: 'text.disabled' }}
-      >
-        {course.aiAssisted ? t('aiAssisted') : t('handWritten')}
-        {user ? ` · ${t('progress', { progress: course.progress })}` : ''}
-      </Box>
+      {user ? (
+        <Box
+          sx={{ ...mono, mt: 2, fontSize: '11px', letterSpacing: '0.05em', color: 'text.disabled' }}
+        >
+          {t('progress', { progress: course.progress })}
+        </Box>
+      ) : null}
 
       <Box component="section" sx={{ mt: { xs: 5, md: 7 } }}>
         <Box

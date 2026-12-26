@@ -63,7 +63,6 @@ export async function getCourseDetail(slug: string, userId?: string) {
       description: true,
       level: true,
       published: true,
-      aiAssisted: true,
       lessons: {
         orderBy: { order: 'asc' },
         select: { id: true, title: true, order: true, estimatedMinutes: true },
