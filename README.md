@@ -9,7 +9,7 @@ Auth.js v5 · Stripe · Resend · DeepSeek · next-intl · Vitest + Playwright.
 ## Prérequis
 
 - Node 22.12 LTS ou Node 24 LTS (contrainte de Vitest 5)
-- pnpm 10
+- pnpm 12.10 ou plus récent
 - Docker et Docker Compose
 
 ## Démarrage local
