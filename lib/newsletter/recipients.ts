@@ -1,3 +1,5 @@
+import { cache } from 'react';
+
 import { prisma } from '@/lib/db';
 import type { Prisma } from '@/lib/generated/prisma/client';
 
@@ -37,9 +39,11 @@ export const activeSubscriberWhere = {
   stripeSubscriptions: { some: { status: { in: ACTIVE_STATUSES } } },
 } satisfies Prisma.UserWhereInput;
 
-export async function canReceiveNewsletter(userId: string): Promise<boolean> {
-  return (await prisma.user.count({ where: { id: userId, ...activeSubscriberWhere } })) > 0;
-}
+// Cached per request: the layout and the page both ask for it.
+export const canReceiveNewsletter = cache(
+  async (userId: string): Promise<boolean> =>
+    (await prisma.user.count({ where: { id: userId, ...activeSubscriberWhere } })) > 0,
+);
 
 export async function listNewsletterRecipients(): Promise<Recipient[]> {
   const users = await prisma.user.findMany({

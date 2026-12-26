@@ -5,10 +5,10 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import { getSessionUser } from '@/lib/auth/guards';
-import { getNewsletterState } from '@/lib/newsletter/state';
+import { getCtaState } from '@/lib/newsletter/state';
 
 import { container, mono, serif } from '../../_components/styles';
-import NewsletterCta, { type CtaState } from './NewsletterCta';
+import NewsletterCta from './NewsletterCta';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('newsletter.meta');
@@ -22,11 +22,7 @@ export default async function NewsletterPage({ searchParams }: Props) {
   const user = await getSessionUser();
   const { confirmation, desabonnement } = await searchParams;
 
-  const state: CtaState = !user
-    ? 'anonymous'
-    : !user.emailVerified
-      ? 'unverified'
-      : await getNewsletterState(user.id);
+  const state = await getCtaState(user);
 
   const notice =
     confirmation === 'ok'

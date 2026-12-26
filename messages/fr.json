@@ -803,12 +803,11 @@
     "example": "Exemple",
     "cta": "M'abonner",
     "ctaLoading": "Redirection en cours",
-    "manage": "Gérer mon abonnement",
     "loginFirst": "Connecte-toi pour t'abonner",
     "verifyFirst": "Confirme ton adresse e-mail pour t'abonner",
     "confirmationOk": "Abonnement confirmé. Le premier envoi arrive au prochain passage.",
     "confirmationInvalid": "Ce lien de confirmation n'est plus valable.",
-    "unsubscribeOk": "Tu es désabonné des envois. Pour annuler ton paiement, gère ton abonnement <link>ici</link>.",
+    "unsubscribeOk": "Tu es désabonné des envois. Pour annuler ton paiement, gère ton abonnement depuis <link>ton compte</link>.",
     "unsubscribeInvalid": "Ce lien de désabonnement n'est plus valable.",
     "error": "La redirection vers le paiement a échoué. Réessaie dans un instant.",
     "states": {
@@ -821,8 +820,8 @@
     "stateDetails": {
       "receiving": "Tu es abonné à La Quotidienne.",
       "waitingConfirmation": "Ton abonnement est actif : confirme ton adresse via le lien reçu par e-mail pour recevoir les envois.",
-      "unsubscribed": "Tu ne reçois plus les envois, mais ton paiement continue. Pour l'arrêter, gère ton abonnement.",
-      "paymentIssue": "Ton dernier paiement n'a pas abouti. Mets à jour ton moyen de paiement pour recevoir les envois."
+      "unsubscribed": "Tu ne reçois plus les envois, mais ton paiement continue. Pour l'arrêter, gère ton abonnement depuis ton compte.",
+      "paymentIssue": "Ton dernier paiement n'a pas abouti. Mets à jour ton moyen de paiement depuis ton compte pour recevoir les envois."
     }
   },
   "legal": {

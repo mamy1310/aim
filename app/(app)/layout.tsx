@@ -8,13 +8,16 @@ import NavLinks from '../_components/NavLinks';
 import ThemeToggle from '../_components/ThemeToggle';
 import { container, serif } from '../_components/styles';
 import { requireUser } from '@/lib/auth/guards';
+import { canReceiveNewsletter } from '@/lib/newsletter/recipients';
 
 import LogoutButton from './LogoutButton';
 import { displayName } from '@/lib/user';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('dashboard');
+  const tn = await getTranslations('newsletter');
   const user = await requireUser();
+  const receiving = await canReceiveNewsletter(user.id);
   const name = displayName(user);
 
   const nav = (
@@ -23,7 +26,11 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         { label: t('nav.dashboard'), href: '/dashboard' },
         { label: t('nav.courses'), href: '/cours' },
         { label: t('nav.badges'), href: '/dashboard#mes-badges' },
-        { label: t('nav.newsletter'), href: '/dashboard#newsletter' },
+        {
+          label: t('nav.newsletter'),
+          href: '/dashboard#newsletter',
+          dot: receiving ? tn('states.receiving') : undefined,
+        },
         ...(user.role === 'ADMIN' ? [{ label: t('nav.admin'), href: '/admin' }] : []),
       ]}
     />

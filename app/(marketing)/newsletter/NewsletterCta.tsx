@@ -6,11 +6,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 
 import { postJson } from '@/lib/client-action';
-import type { NewsletterState } from '@/lib/newsletter/state';
-
-import { ghostSx } from '../../_components/styles';
-
-export type CtaState = 'anonymous' | 'unverified' | NewsletterState;
+import type { CtaState } from '@/lib/newsletter/state';
 
 export default function NewsletterCta({ state }: { state: CtaState }) {
   const t = useTranslations('newsletter');
@@ -31,16 +27,11 @@ export default function NewsletterCta({ state }: { state: CtaState }) {
 
   if (state !== 'none') {
     return (
-      <Box sx={{ display: 'grid', gap: 1.5, justifyItems: 'flex-start' }}>
-        <Box
-          data-testid={`newsletter-state-${state}`}
-          sx={{ fontSize: '15px', color: 'text.secondary' }}
-        >
-          {t(`stateDetails.${state}`)}
-        </Box>
-        <Button href="/account/billing" variant="outlined" size="small" sx={ghostSx}>
-          {t('manage')}
-        </Button>
+      <Box
+        data-testid={`newsletter-state-${state}`}
+        sx={{ fontSize: '15px', color: 'text.secondary' }}
+      >
+        {t(`stateDetails.${state}`)}
       </Box>
     );
   }

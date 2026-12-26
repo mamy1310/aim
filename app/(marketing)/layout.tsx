@@ -6,6 +6,7 @@ import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import { getSessionUser } from '@/lib/auth/guards';
+import { canReceiveNewsletter } from '@/lib/newsletter/recipients';
 
 import TopBar from '../_components/TopBar';
 import NavLinks from '../_components/NavLinks';
@@ -15,8 +16,10 @@ import { container, ghostSx, serif } from '../_components/styles';
 export default async function MarketingLayout({ children }: { children: ReactNode }) {
   const tc = await getTranslations('common');
   const t = await getTranslations('landing');
+  const tn = await getTranslations('newsletter');
   const footerLabels = t.raw('footer.links') as string[];
   const user = await getSessionUser();
+  const receiving = user ? await canReceiveNewsletter(user.id) : false;
   const footerHrefs = ['/mentions-legales', '/cgv', '/confidentialite', '/cookies'];
 
   const nav = (
@@ -24,7 +27,11 @@ export default async function MarketingLayout({ children }: { children: ReactNod
       items={[
         { label: tc('nav.how'), href: '/#etapes' },
         { label: tc('nav.courses'), href: '/cours' },
-        { label: tc('nav.newsletter'), href: '/#newsletter' },
+        {
+          label: tc('nav.newsletter'),
+          href: '/#newsletter',
+          dot: receiving ? tn('states.receiving') : undefined,
+        },
         { label: tc('nav.faq'), href: '/#faq' },
       ]}
     />

@@ -5,10 +5,14 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
+import { getSessionUser } from '@/lib/auth/guards';
+import { getCtaState } from '@/lib/newsletter/state';
+
 import ArticleBody from '../_components/ArticleBody';
 import Disclosure from '../_components/Disclosure';
 import { CheckIcon } from '../_components/icons';
 import { container, ghostSx, serif } from '../_components/styles';
+import NewsletterCta from './newsletter/NewsletterCta';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('landing.meta');
@@ -20,6 +24,12 @@ const wrap = container;
 export default async function LandingPage() {
   const t = await getTranslations('landing');
   const tc = await getTranslations('common');
+  const tb = await getTranslations('account.billing');
+
+  const user = await getSessionUser();
+  const state = await getCtaState(user);
+  const canSubscribe = state === 'anonymous' || state === 'none';
+  const subscribed = !canSubscribe && state !== 'unverified';
 
   const checks = t.raw('hero.checks') as string[];
   const steps = t.raw('how.steps') as {
@@ -253,31 +263,33 @@ export default async function LandingPage() {
                 {t('newsletter.lede')}
               </Typography>
 
-              <Box
-                sx={{
-                  display: 'inline-flex',
-                  alignItems: 'baseline',
-                  gap: 0.75,
-                  mt: '6px',
-                  mb: '22px',
-                }}
-              >
+              {subscribed ? null : (
                 <Box
-                  component="span"
                   sx={{
-                    ...serif,
-                    fontSize: '2.375rem',
-                    fontWeight: 500,
-                    color: 'text.primary',
-                    lineHeight: 1,
+                    display: 'inline-flex',
+                    alignItems: 'baseline',
+                    gap: 0.75,
+                    mt: '6px',
+                    mb: '22px',
                   }}
                 >
-                  {t('newsletter.price')}
+                  <Box
+                    component="span"
+                    sx={{
+                      ...serif,
+                      fontSize: '2.375rem',
+                      fontWeight: 500,
+                      color: 'text.primary',
+                      lineHeight: 1,
+                    }}
+                  >
+                    {t('newsletter.price')}
+                  </Box>
+                  <Box component="span" sx={{ color: 'text.secondary', fontSize: '14px' }}>
+                    {t('newsletter.per')}
+                  </Box>
                 </Box>
-                <Box component="span" sx={{ color: 'text.secondary', fontSize: '14px' }}>
-                  {t('newsletter.per')}
-                </Box>
-              </Box>
+              )}
 
               <Box
                 component="ul"
@@ -318,9 +330,20 @@ export default async function LandingPage() {
                 ))}
               </Box>
 
-              <Button href="/newsletter" variant="contained">
-                {t('newsletter.cta')}
-              </Button>
+              {canSubscribe ? (
+                <Button data-testid="landing-subscribe" href="/newsletter" variant="contained">
+                  {t('newsletter.cta')}
+                </Button>
+              ) : (
+                <Box sx={{ display: 'grid', gap: 2, justifyItems: 'flex-start' }}>
+                  <NewsletterCta state={state} />
+                  {subscribed ? (
+                    <Button href="/account/billing" variant="outlined" sx={ghostSx}>
+                      {tb('manage')}
+                    </Button>
+                  ) : null}
+                </Box>
+              )}
             </Box>
 
             <Box

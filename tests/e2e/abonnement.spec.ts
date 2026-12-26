@@ -63,8 +63,13 @@ test.describe('parcours abonnement', () => {
     await expect(page).toHaveURL(/confirmation=ok/);
     await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
 
+    await page.goto('/');
+    await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
+    await expect(page.getByTestId('landing-subscribe')).toHaveCount(0);
+
     await page.goto('/dashboard');
     await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
+    await expect(page.getByTestId('nav-dot')).toBeVisible();
     await expect(page.getByTestId('recent-issues')).toBeVisible();
 
     await page.goto('/account');
