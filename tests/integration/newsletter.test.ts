@@ -57,7 +57,7 @@ function provider(responses: (string | Error)[]): Summarizer & { calls: number }
         inputTokens: 3000,
         outputTokens: 300,
         cachedInputTokens: 0,
-        model: 'deepseek-v4-flash',
+        model: 'deepseek-flash',
       };
     },
   };

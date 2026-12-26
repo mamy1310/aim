@@ -42,7 +42,7 @@ export const env = {
     return required('DEEPSEEK_API_KEY');
   },
   get deepseekModel() {
-    return optional('DEEPSEEK_MODEL', 'deepseek-v4-flash');
+    return optional('DEEPSEEK_MODEL', 'deepseek-flash');
   },
   get deepseekBaseUrl() {
     return optional('DEEPSEEK_BASE_URL', 'https://api.deepseek.com');

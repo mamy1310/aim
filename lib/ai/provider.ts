@@ -17,6 +17,8 @@ export class DeepSeekProvider {
     this.client = new OpenAI({
       apiKey: env.deepseekApiKey,
       baseURL: env.deepseekBaseUrl,
+      // A run chains several calls and the cron request gives up after 240 s.
+      timeout: 30_000,
     });
   }
 
@@ -29,6 +31,7 @@ export class DeepSeekProvider {
       model: this.model,
       temperature: options.temperature,
       max_tokens: 500,
+      reasoning_effort: 'none',
       response_format: { type: 'json_object' },
       messages: [
         { role: 'system', content: systemPrompt },
