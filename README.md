@@ -117,8 +117,10 @@ Le déploiement demande des comptes tiers ; le développement, lui, n'en demande
 Créer deux projets, `aim-preview` et `aim-prod`, et noter le mot de passe généré à la création
 (il n'est plus consultable ensuite). Pour chaque projet, relever les deux chaînes de connexion :
 
-- `DATABASE_URL` : le pooler, port 6543, avec `?pgbouncer=true`
-- `DIRECT_URL` : la connexion directe, port 5432, utilisée par les migrations
+- `DATABASE_URL` : le pooler en mode transaction, port 6543, avec `?pgbouncer=true`
+- `DIRECT_URL` : le même pooler en mode session, port 5432, utilisé par les migrations. Ne pas
+  prendre la connexion directe `db.<ref>.supabase.co` : elle est en IPv6 par défaut, injoignable
+  depuis un réseau IPv4 comme celui des builds Vercel
 
 ### 2. Stripe
 
