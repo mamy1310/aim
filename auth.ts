@@ -11,4 +11,11 @@ export const { handlers } = NextAuth({
   session: { strategy: 'database', maxAge: SESSION_MAX_AGE_MS / 1000, updateAge: 24 * 60 * 60 },
   pages: { signIn: '/login' },
   providers: env.google ? [Google(env.google)] : [],
+  events: {
+    async signIn({ user }) {
+      if (user.id) {
+        await prisma.user.update({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
+      }
+    },
+  },
 });

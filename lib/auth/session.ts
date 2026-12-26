@@ -10,7 +10,10 @@ export async function createSession(userId: string): Promise<void> {
   const sessionToken = randomUUID();
   const expires = newSessionExpiry();
 
-  await prisma.session.create({ data: { sessionToken, userId, expires } });
+  await prisma.user.update({
+    where: { id: userId },
+    data: { lastLoginAt: new Date(), sessions: { create: { sessionToken, expires } } },
+  });
 
   const store = await cookies();
   store.set(SESSION_COOKIE, sessionToken, sessionCookieOptions(expires));

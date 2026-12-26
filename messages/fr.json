@@ -971,9 +971,12 @@
         {
           "heading": "Durées de conservation",
           "body": [
-            "Compte et progression : jusqu'à la suppression du compte par l'utilisateur.",
-            "Traces de génération des résumés : quatre-vingt-dix jours, puis purge automatique.",
-            "Données de facturation : conservées par Stripe selon les obligations comptables applicables."
+            "Compte, progression et attestations : jusqu'à la suppression du compte. Un compte sans connexion pendant trois ans est supprimé automatiquement, sauf abonnement en cours ou terminé depuis moins de trois ans. Une attestation supprimée n'est plus vérifiable.",
+            "Sessions de connexion : trente jours. Liens de confirmation d'adresse : vingt-quatre heures. Liens de réinitialisation du mot de passe : une heure. Ils sont ensuite purgés automatiquement chaque semaine.",
+            "Adresses IP des tentatives de connexion : quinze minutes, en mémoire uniquement.",
+            "Traces de génération des résumés, sans donnée personnelle : quatre-vingt-dix jours.",
+            "Données de facturation : à la suppression du compte, l'abonnement est résilié. Stripe conserve le client et ses factures jusqu'à dix ans, durée des obligations comptables.",
+            "Sauvegardes : une donnée supprimée disparaît des sauvegardes de la base de données à leur expiration, au plus tard sous trente jours."
           ]
         },
         {

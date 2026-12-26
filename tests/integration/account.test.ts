@@ -6,7 +6,7 @@ import { deleteAccount } from '@/lib/account/delete';
 import { exportUserData } from '@/lib/account/export';
 import { getDashboardData, illustrationFor } from '@/lib/courses/dashboard';
 import { completeLesson, submitQuiz } from '@/lib/courses/service';
-import { purgeOldGenerationLogs } from '@/lib/ai/retention';
+import { purgeExpiredData } from '@/lib/retention';
 
 vi.mock('@/lib/email/send', () => ({
   sendEmail: vi.fn(async () => undefined),
@@ -134,10 +134,13 @@ describe('suppression du compte', () => {
   });
 });
 
-describe('purge des traces de generation', () => {
-  it('supprime les traces de plus de quatre-vingt-dix jours', async () => {
-    const now = new Date('2026-06-03T00:00:00Z');
-    const base = {
+describe('purge des donnees expirees', () => {
+  const now = new Date('2026-06-03T00:00:00Z');
+  const daysAgo = (days: number) => new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+  const threeYearsAgo = daysAgo(3 * 365 + 1);
+
+  it('supprime traces, sessions et jetons expires et comptes inactifs depuis trois ans', async () => {
+    const log = {
       purpose: 'NEWSLETTER_SUMMARY' as const,
       model: 'deepseek-v4-flash',
       attemptNumber: 1,
@@ -147,13 +150,65 @@ describe('purge des traces de generation', () => {
       costUsd: 0.0001,
       success: true,
     };
+    const old = await prisma.aIGenerationLog.create({ data: log });
+    await prisma.$executeRaw`UPDATE "AIGenerationLog" SET "createdAt" = ${daysAgo(91)} WHERE id = ${old.id}`;
+    await prisma.aIGenerationLog.create({ data: log });
 
-    const old = await prisma.aIGenerationLog.create({ data: base });
-    await prisma.$executeRaw`UPDATE "AIGenerationLog" SET "createdAt" = ${new Date('2026-01-01T00:00:00Z')} WHERE id = ${old.id}`;
-    await prisma.aIGenerationLog.create({ data: base });
+    await prisma.user.create({
+      data: {
+        email: 'active@example.com',
+        lastLoginAt: daysAgo(30),
+        sessions: {
+          create: [
+            { sessionToken: 'session-expiree', expires: daysAgo(1) },
+            { sessionToken: 'session-valide', expires: daysAgo(-10) },
+          ],
+        },
+      },
+    });
+    await prisma.user.create({
+      data: { email: 'inactive@example.com', lastLoginAt: threeYearsAgo },
+    });
+    await prisma.user.create({
+      data: {
+        email: 'lectrice@example.com',
+        lastLoginAt: threeYearsAgo,
+        stripeSubscriptions: {
+          create: {
+            stripeSubscriptionId: 'sub_recent',
+            stripePriceId: 'price_test',
+            status: 'canceled',
+            currentPeriodStart: daysAgo(60),
+            currentPeriodEnd: daysAgo(30),
+          },
+        },
+      },
+    });
+    await prisma.user.create({
+      data: { email: 'admin@example.com', role: 'ADMIN', lastLoginAt: threeYearsAgo },
+    });
+    await prisma.verificationToken.createMany({
+      data: [
+        { identifier: 'verify-email:a@example.com', token: 'jeton-perime', expires: daysAgo(1) },
+        { identifier: 'verify-email:b@example.com', token: 'jeton-valide', expires: daysAgo(-1) },
+      ],
+    });
 
-    expect(await purgeOldGenerationLogs(now)).toEqual({ deleted: 1 });
-    expect(await prisma.aIGenerationLog.count()).toBe(1);
+    expect(await purgeExpiredData(now)).toEqual({ logs: 1, sessions: 1, tokens: 1, accounts: 1 });
+
+    const users = await prisma.user.findMany({
+      select: { email: true },
+      orderBy: { email: 'asc' },
+    });
+    expect(users.map(({ email }) => email)).toEqual([
+      'active@example.com',
+      'admin@example.com',
+      'lectrice@example.com',
+    ]);
+    expect(await prisma.session.findMany({ select: { sessionToken: true } })).toEqual([
+      { sessionToken: 'session-valide' },
+    ]);
+    expect(await prisma.verificationToken.count()).toBe(1);
   });
 });
 

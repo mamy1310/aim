@@ -55,6 +55,7 @@ model User {
   emailVerified    DateTime?
   image            String?
   stripeCustomerId String?   @unique
+  lastLoginAt      DateTime  @default(now())
   createdAt        DateTime  @default(now())
   updatedAt        DateTime  @updatedAt
 

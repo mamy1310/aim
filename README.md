@@ -166,6 +166,10 @@ main via `workflow_dispatch` avant de compter sur les horaires.
 | `cron-newsletter-autosend`  | 16 h           | `/api/cron/newsletter-autosend`  |
 | `cron-cleanup-logs`         | dimanche 3 h   | `/api/cron/cleanup-logs`         |
 
+`cleanup-logs` purge les traces IA de plus de 90 jours, les sessions et jetons expirés et les
+comptes étudiants sans connexion depuis trois ans (durées annoncées dans la politique de
+confidentialité).
+
 ### 7. Google OAuth (facultatif)
 
 Créer un projet Google Cloud, configurer l'écran de consentement, créer un identifiant OAuth et
