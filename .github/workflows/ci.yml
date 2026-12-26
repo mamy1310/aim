@@ -19,6 +19,7 @@ jobs:
           --health-cmd "pg_isready -U aim" --health-interval 5s --health-retries 10
     steps:
       - uses: actions/checkout@v4
+      - run: cp .env.example .env
       - uses: pnpm/action-setup@v6
         with:
           version: 12
@@ -59,6 +60,7 @@ jobs:
         ports: ['12111:12111']
     steps:
       - uses: actions/checkout@v4
+      - run: cp .env.example .env
       - uses: pnpm/action-setup@v6
         with:
           version: 12

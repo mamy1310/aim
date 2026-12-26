@@ -15,6 +15,7 @@ Auth.js v5 · Stripe · Resend · DeepSeek · next-intl · Vitest + Playwright.
 ## Démarrage local
 
 ```bash
+cp .env.example .env
 pnpm install
 docker compose up -d db stripe-mock
 pnpm db:deploy
@@ -95,8 +96,16 @@ tests/        unit, integration, e2e
 
 ## Environnements
 
-`.env` contient les valeurs de développement (factices, versionnées). `.env.development` branche le
-simulateur pour `pnpm dev` seulement. `.env.test` sert aux tests d'intégration. `.env.example` liste les variables à renseigner en préproduction et en production.
+| Fichier                  | Versionné | Rôle                                                                 |
+| ------------------------ | --------- | -------------------------------------------------------------------- |
+| `.env.example`           | oui       | modèle local à copier vers `.env`, valeurs factices                  |
+| `.env`                   | non       | socle local, lu aussi par Prisma, le seed et Playwright              |
+| `.env.development`       | oui       | branche le simulateur, pour `pnpm dev` seulement, valeurs factices   |
+| `.env.test`              | oui       | tests d'intégration, valeurs factices                                |
+| `.env.development.local` | non       | vraies clés pour `pnpm dev` seulement, par exemple celle de DeepSeek |
+
+Un fichier versionné ne contient jamais de vrai secret. En préproduction et en production, les
+variables se renseignent dans Vercel.
 
 ## Déploiement
 
@@ -134,7 +143,8 @@ Créer un compte, relever `DEEPSEEK_API_KEY` et créditer quelques dollars. Lais
 ### 5. Vercel
 
 Créer le projet à partir du dépôt, plan Hobby suffisant. Renseigner toutes les variables de
-`.env.example`. La commande de build (`pnpm build`) génère le client Prisma ; ajouter
+`.env.example`, sauf `STRIPE_API_BASE`, `RESEND_BASE_URL`, `RSS_BASE_URL` et `MOCKS_URL`, réservées
+au local, et avec de vraies valeurs à la place des factices. La commande de build (`pnpm build`) génère le client Prisma ; ajouter
 `prisma migrate deploy` à la commande de build ou l'exécuter avant chaque mise en production.
 Activer « Wait for Checks » pour que Vercel attende la CI. Brancher le domaine.
 
