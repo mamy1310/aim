@@ -52,6 +52,17 @@ export async function requireUser(): Promise<SessionUser> {
   return user;
 }
 
+export async function getStudent(): Promise<SessionUser | null> {
+  const user = await getSessionUser();
+  return user?.role === 'STUDENT' ? user : null;
+}
+
+export async function requireStudent(): Promise<SessionUser> {
+  const user = await requireUser();
+  if (user.role !== 'STUDENT') redirect('/admin');
+  return user;
+}
+
 export async function requireAdmin(): Promise<SessionUser> {
   const user = await requireUser();
   if (user.role !== 'ADMIN') redirect('/dashboard');

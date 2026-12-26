@@ -99,6 +99,15 @@ describe('completion des lecons', () => {
     expect(await prisma.lessonCompletion.count()).toBe(0);
   });
 
+  it('refuse un administrateur, au quiz aussi', async () => {
+    const admin = { ...user, role: 'ADMIN' as const };
+    const refused = { ok: false, error: 'forbidden' };
+
+    expect(await completeLesson(admin, course.lessons[0].id)).toEqual(refused);
+    expect(await submitQuiz(admin, { quizId: course.quiz!.id })).toEqual(refused);
+    expect(await prisma.enrollment.count()).toBe(0);
+  });
+
   it('ignore une lecon inconnue', async () => {
     expect(await completeLesson(user, 'lecon-inexistante')).toEqual({
       ok: false,

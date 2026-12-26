@@ -77,15 +77,16 @@ export default async function LessonPage({ params }: Props) {
           flexWrap: 'wrap',
           gap: 2,
           alignItems: 'center',
-          justifyContent: 'space-between',
         }}
       >
-        <CompleteButton
-          lessonId={lesson.id}
-          completed={lesson.completed}
-          state={!user ? 'anonymous' : user.emailVerified ? 'ready' : 'unverified'}
-        />
-        <Box sx={{ display: 'flex', gap: 2.5, fontSize: '14px' }}>
+        {user?.role === 'ADMIN' ? null : (
+          <CompleteButton
+            lessonId={lesson.id}
+            completed={lesson.completed}
+            state={!user ? 'anonymous' : user.emailVerified ? 'ready' : 'unverified'}
+          />
+        )}
+        <Box sx={{ display: 'flex', gap: 2.5, ml: 'auto', fontSize: '14px' }}>
           {lesson.previous ? (
             <Link
               href={`/cours/${lesson.course.slug}/lecons/${lesson.previous.id}`}

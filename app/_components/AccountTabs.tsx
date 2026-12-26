@@ -18,17 +18,12 @@ import {
 import { passwordSchema } from '@/lib/auth/schemas';
 import { updateMaxLevelAction } from '@/lib/newsletter/actions';
 import { deleteAccountAction } from '@/lib/account/actions';
+import type { SessionUser } from '@/lib/auth/guards';
 import { runAction } from '@/lib/client-action';
 import { MAX_LEVEL, levelKey } from '@/lib/levels';
 
-import {
-  AlertTriangleIcon,
-  CheckIcon,
-  ChevronRightIcon,
-  DownloadIcon,
-  TrashIcon,
-} from '../../_components/icons';
-import { ghostSx, mono, serif } from '../../_components/styles';
+import { AlertTriangleIcon, CheckIcon, ChevronRightIcon, DownloadIcon, TrashIcon } from './icons';
+import { ghostSx, mono, serif } from './styles';
 
 type TabKey = 'profile' | 'security' | 'data';
 
@@ -104,6 +99,7 @@ function CardHead({ title, desc, danger }: { title: string; desc: string; danger
 
 function LabelledInput({
   label,
+  testId,
   type = 'text',
   value,
   onChange,
@@ -112,6 +108,7 @@ function LabelledInput({
   help,
 }: {
   label: string;
+  testId?: string;
   type?: string;
   value: string;
   onChange?: (v: string) => void;
@@ -131,6 +128,7 @@ function LabelledInput({
       </Box>
       <OutlinedInput
         id={id}
+        slotProps={{ input: { 'data-testid': testId } }}
         type={type}
         value={value}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
@@ -144,13 +142,15 @@ function LabelledInput({
   );
 }
 
+type AccountUser = { fullName: string; email: string; role: SessionUser['role'] };
+
 export default function AccountTabs({
   user,
   sessionCount,
   maxLevel,
   hasNewsletter,
 }: {
-  user: { fullName: string; email: string };
+  user: AccountUser;
   sessionCount: number;
   maxLevel: number | null;
   hasNewsletter: boolean;
@@ -224,27 +224,29 @@ export default function AccountTabs({
               </Box>
             );
           })}
-          <Link
-            data-testid="account-billing"
-            href="/account/billing"
-            underline="none"
-            sx={{
-              ml: 'auto',
-              display: 'inline-flex',
-              alignItems: 'center',
-              gap: 0.75,
-              fontSize: '14.5px',
-              color: 'text.disabled',
-              whiteSpace: 'nowrap',
-              pl: 2,
-              '&:hover': { color: 'text.primary' },
-            }}
-          >
-            {t('tabs.billing')}
-            <Box component="span" sx={{ display: 'inline-flex', fontSize: '13px' }}>
-              <ChevronRightIcon />
-            </Box>
-          </Link>
+          {user.role === 'STUDENT' ? (
+            <Link
+              data-testid="account-billing"
+              href="/account/billing"
+              underline="none"
+              sx={{
+                ml: 'auto',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.75,
+                fontSize: '14.5px',
+                color: 'text.disabled',
+                whiteSpace: 'nowrap',
+                pl: 2,
+                '&:hover': { color: 'text.primary' },
+              }}
+            >
+              {t('tabs.billing')}
+              <Box component="span" sx={{ display: 'inline-flex', fontSize: '13px' }}>
+                <ChevronRightIcon />
+              </Box>
+            </Link>
+          ) : null}
         </Box>
       </Box>
 
@@ -258,7 +260,7 @@ export default function AccountTabs({
           />
         )}
         {tab === 'security' && <SecurityPanel sessionCount={sessionCount} onToast={showToast} />}
-        {tab === 'data' && <DataPanel onToast={showToast} />}
+        {tab === 'data' && <DataPanel role={user.role} onToast={showToast} />}
       </Box>
 
       <Snackbar
@@ -297,7 +299,7 @@ function ProfilePanel({
   hasNewsletter,
   onToast,
 }: {
-  user: { fullName: string; email: string };
+  user: AccountUser;
   maxLevel: number | null;
   hasNewsletter: boolean;
   onToast: (m: string) => void;
@@ -315,7 +317,7 @@ function ProfilePanel({
 
   return (
     <Box role="tabpanel" sx={cardSx}>
-      <CardHead title={t('title')} desc={t('desc')} />
+      <CardHead title={t('title', { role: user.role })} desc={t('desc', { role: user.role })} />
       <Box sx={cardBodySx}>
         <Box
           sx={{
@@ -355,6 +357,7 @@ function ProfilePanel({
             >
               <LabelledInput
                 label={t('nameLabel')}
+                testId="profile-name"
                 value={name}
                 onChange={setName}
                 autoComplete="name"
@@ -369,7 +372,7 @@ function ProfilePanel({
               />
             </Box>
 
-            {hasNewsletter ? (
+            {hasNewsletter && user.role === 'STUDENT' ? (
               <Box sx={{ display: 'grid', gap: 0.75, maxWidth: 320 }}>
                 <Box
                   component="label"
@@ -418,6 +421,7 @@ function ProfilePanel({
           {dirty ? t('dirty') : t('clean')}
         </Box>
         <Button
+          data-testid="profile-save"
           size="small"
           variant="contained"
           disabled={!dirty || saving}
@@ -557,7 +561,7 @@ function SecurityPanel({
   );
 }
 
-function DataPanel({ onToast }: { onToast: (m: string) => void }) {
+function DataPanel({ role, onToast }: { role: SessionUser['role']; onToast: (m: string) => void }) {
   const t = useTranslations('account.data');
   const [modalOpen, setModalOpen] = useState(false);
   const [deleteFailed, setDeleteFailed] = useState(false);
@@ -568,7 +572,7 @@ function DataPanel({ onToast }: { onToast: (m: string) => void }) {
         <CardHead title={t('exportTitle')} desc={t('exportDesc')} />
         <DataRow
           title={t('exportRowTitle')}
-          body={t('exportRowBody')}
+          body={t('exportRowBody', { role })}
           action={
             <Button
               size="small"
@@ -593,10 +597,10 @@ function DataPanel({ onToast }: { onToast: (m: string) => void }) {
             'color-mix(in oklab, var(--mui-palette-error-light) 30%, var(--mui-palette-background-paper))',
         }}
       >
-        <CardHead title={t('deleteTitle')} desc={t('deleteDesc')} danger />
+        <CardHead title={t('deleteTitle')} desc={t('deleteDesc', { role })} danger />
         <DataRow
           title={t('deleteRowTitle')}
-          body={t('deleteRowBody')}
+          body={t('deleteRowBody', { role })}
           action={
             <Button
               data-testid="account-delete"
@@ -617,6 +621,7 @@ function DataPanel({ onToast }: { onToast: (m: string) => void }) {
       </Box>
 
       <DeleteModal
+        role={role}
         open={modalOpen}
         onClose={() => setModalOpen(false)}
         onConfirm={async () => {
@@ -657,10 +662,12 @@ function DataRow({ title, body, action }: { title: string; body: string; action:
 }
 
 function DeleteModal({
+  role,
   open,
   onClose,
   onConfirm,
 }: {
+  role: SessionUser['role'];
   open: boolean;
   onClose: () => void;
   onConfirm: () => void | Promise<void>;
@@ -669,7 +676,7 @@ function DeleteModal({
   const [step, setStep] = useState<1 | 2>(1);
   const [confirmText, setConfirmText] = useState('');
   const phrase = t('confirmPhrase');
-  const items = t.raw('step1Items') as string[];
+  const items = t.raw(`step1Items.${role}`) as string[];
 
   const dotsSx = {
     display: 'inline-flex',

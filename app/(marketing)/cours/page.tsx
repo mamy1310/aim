@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Typography from '@mui/material/Typography';
 
-import { getSessionUser } from '@/lib/auth/guards';
+import { getStudent } from '@/lib/auth/guards';
 import { listPublishedCourses } from '@/lib/courses/service';
 import { levelKey } from '@/lib/levels';
 
@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function CoursesPage() {
   const t = await getTranslations('courses');
   const tc = await getTranslations('common');
-  const user = await getSessionUser();
+  const user = await getStudent();
   const courses = await listPublishedCourses(user?.id);
 
   const levels = [...new Set(courses.map((course) => course.level))].sort((a, b) => a - b);

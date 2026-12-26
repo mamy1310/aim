@@ -28,13 +28,16 @@ const ADMIN_PAGES = [
   '/admin/newsletter/sources',
   '/admin/users',
   '/admin/logs',
+  '/admin/account',
 ];
 
 const UNTRANSLATED = new RegExp(`\\b(${Object.keys(messages).join('|')})\\.[a-z]\\w+|\\bTODO\\b`);
 
 test('chaque page s affiche traduite, sans erreur ni violation de la CSP', async ({ page }) => {
-  const email = uniqueEmail('admin');
-  await createVerifiedUser(email, 'ADMIN');
+  const adminEmail = uniqueEmail('admin');
+  const studentEmail = uniqueEmail('etudiant');
+  await createVerifiedUser(adminEmail, 'ADMIN');
+  await createVerifiedUser(studentEmail);
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
@@ -46,15 +49,19 @@ test('chaque page s affiche traduite, sans erreur ni violation de la CSP', async
   async function check(path: string) {
     const response = await page.goto(path);
     expect(response?.status(), path).toBe(200);
+    expect(new URL(page.url()).pathname).toBe(path);
     expect(await page.locator('body').innerText(), path).not.toMatch(UNTRANSLATED);
   }
 
   for (const path of PUBLIC_PAGES) await check(path);
-  await signIn(page, email);
-  for (const path of [...PRIVATE_PAGES, ...ADMIN_PAGES]) await check(path);
+  await signIn(page, studentEmail);
+  for (const path of PRIVATE_PAGES) await check(path);
+  await page.context().clearCookies();
+  await signIn(page, adminEmail);
+  for (const path of ADMIN_PAGES) await check(path);
 
   expect(problems).toEqual([]);
-  await prisma.user.deleteMany({ where: { email } });
+  await prisma.user.deleteMany({ where: { email: { in: [adminEmail, studentEmail] } } });
 });
 
 test('les en-tetes de securite accompagnent chaque page', async ({ request }) => {

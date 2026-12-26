@@ -6,7 +6,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
-import { requireUser } from '@/lib/auth/guards';
+import { requireStudent } from '@/lib/auth/guards';
 import { getDashboardData } from '@/lib/courses/dashboard';
 import { formatLongDay } from '@/lib/i18n/format';
 import { listRecentIssues } from '@/lib/newsletter/issues';
@@ -35,7 +35,7 @@ const blockSx = {
 
 export default async function DashboardPage() {
   const t = await getTranslations('dashboard');
-  const user = await requireUser();
+  const user = await requireStudent();
   const tc = await getTranslations('common');
   const format = await getFormatter();
   const tn = await getTranslations('newsletter');

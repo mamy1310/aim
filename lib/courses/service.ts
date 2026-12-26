@@ -1,5 +1,6 @@
 import { z } from 'zod';
 
+import type { SessionUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { generateToken } from '@/lib/auth/tokens';
 import { computeProgress, scoreQuiz, type QuizAnswer } from '@/lib/courses/scoring';
@@ -187,10 +188,10 @@ async function refreshEnrollment(userId: string, courseId: string) {
   return progress;
 }
 
-export async function completeLesson(
-  user: { id: string; emailVerified: Date | null },
-  lessonId: string,
-) {
+type Learner = Pick<SessionUser, 'id' | 'role' | 'emailVerified'>;
+
+export async function completeLesson(user: Learner, lessonId: string) {
+  if (user.role === 'ADMIN') return { ok: false as const, error: 'forbidden' };
   if (!user.emailVerified) return { ok: false as const, error: 'email_not_verified' };
 
   const lesson = await prisma.lesson.findFirst({
@@ -209,7 +210,8 @@ export async function completeLesson(
   return { ok: true as const, progress };
 }
 
-export async function submitQuiz(user: { id: string; emailVerified: Date | null }, input: unknown) {
+export async function submitQuiz(user: Learner, input: unknown) {
+  if (user.role === 'ADMIN') return { ok: false as const, error: 'forbidden' };
   if (!user.emailVerified) return { ok: false as const, error: 'email_not_verified' };
 
   const parsed = quizSubmissionSchema.safeParse(input);

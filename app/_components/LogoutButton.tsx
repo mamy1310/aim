@@ -11,6 +11,7 @@ export default function LogoutButton() {
   return (
     <Box component="form" action={logoutAction}>
       <Box
+        data-testid="logout"
         component="button"
         type="submit"
         sx={{

@@ -4,7 +4,7 @@ import Box from '@mui/material/Box';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
-import { requireUser } from '@/lib/auth/guards';
+import { requireStudent } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { getNewsletterState } from '@/lib/newsletter/state';
 
@@ -22,7 +22,7 @@ export default async function BillingPage({ searchParams }: Props) {
   const t = await getTranslations('account.billing');
   const tn = await getTranslations('newsletter');
   const format = await getFormatter();
-  const user = await requireUser();
+  const user = await requireStudent();
   const { success, canceled } = await searchParams;
 
   const record = await prisma.user.findUniqueOrThrow({

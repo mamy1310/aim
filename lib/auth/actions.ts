@@ -2,7 +2,7 @@
 
 import { cookies, headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { revalidatePath } from 'next/cache';
+import { refresh } from 'next/cache';
 
 import { prisma } from '@/lib/db';
 import { requireUser } from '@/lib/auth/guards';
@@ -56,7 +56,7 @@ export async function verifyEmailAction(token: string): Promise<ActionResult> {
 export async function updateProfileAction(input: unknown): Promise<ActionResult> {
   const user = await requireUser();
   const result = await updateProfile(user, input);
-  if (result.ok) revalidatePath('/account');
+  if (result.ok) refresh();
   return strip(result);
 }
 
@@ -73,7 +73,7 @@ export async function revokeOtherSessionsAction(): Promise<ActionResult> {
     where: { userId: user.id, NOT: { sessionToken: currentToken ?? '' } },
   });
 
-  revalidatePath('/account');
+  refresh();
   return { ok: true };
 }
 

@@ -11,5 +11,5 @@ export async function fillLogin(page: Page, email: string) {
 export async function signIn(page: Page, email: string) {
   await page.goto('/login');
   await fillLogin(page, email);
-  await page.waitForURL('**/dashboard');
+  await page.waitForURL(/\/(dashboard|admin)$/);
 }

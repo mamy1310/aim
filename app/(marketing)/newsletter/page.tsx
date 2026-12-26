@@ -96,7 +96,7 @@ export default async function NewsletterPage({ searchParams }: Props) {
         <Box sx={{ fontSize: '14px', color: 'text.secondary' }}>{t('per')}</Box>
       </Box>
 
-      <NewsletterCta state={state} />
+      {user?.role === 'ADMIN' ? null : <NewsletterCta state={state} />}
     </Box>
   );
 }

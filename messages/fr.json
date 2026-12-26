@@ -130,8 +130,7 @@
       "dashboard": "Tableau de bord",
       "courses": "Cours",
       "badges": "Mes badges",
-      "newsletter": "La Quotidienne",
-      "admin": "Administration"
+      "newsletter": "La Quotidienne"
     },
     "account": {
       "open": "Mon compte"
@@ -328,8 +327,8 @@
       "billing": "Facturation"
     },
     "profile": {
-      "title": "Profil public",
-      "desc": "Ces informations apparaissent sur tes attestations vérifiables. Le nom et l'initiale sont visibles, l'e-mail reste privé.",
+      "title": "{role, select, ADMIN {Profil} other {Profil public}}",
+      "desc": "{role, select, ADMIN {Le nom et l'e-mail de ton compte administrateur.} other {Ces informations apparaissent sur tes attestations vérifiables. Le nom et l'initiale sont visibles, l'e-mail reste privé.}}",
       "nameLabel": "Nom affiché",
       "emailLabel": "Adresse e-mail",
       "emailHelp": "On t'enverra un lien de confirmation à la nouvelle adresse.",
@@ -364,24 +363,27 @@
       "exportTitle": "Exporter mes données",
       "exportDesc": "Conformément au RGPD, tu peux télécharger à tout moment l'ensemble de ce que nous savons de toi.",
       "exportRowTitle": "Une archive complète, au format JSON",
-      "exportRowBody": "Profil, progression des cours, leçons lues, résultats de quiz, badges, abonnement et préférence de niveau. Le téléchargement démarre tout de suite.",
+      "exportRowBody": "{role, select, ADMIN {Profil et sessions.} other {Profil, progression des cours, leçons lues, résultats de quiz, badges, abonnement et préférence de niveau.}} Le téléchargement démarre tout de suite.",
       "exportBtn": "Télécharger mes données",
       "exportToast": "Téléchargement lancé.",
       "deleteTitle": "Supprimer mon compte",
-      "deleteDesc": "Action définitive. Ton profil, ta progression et tes badges seront effacés. Les abonnements en cours seront résiliés.",
+      "deleteDesc": "Action définitive. {role, select, ADMIN {Ton profil et tes sessions seront effacés.} other {Ton profil, ta progression et tes badges seront effacés. Les abonnements en cours seront résiliés.}}",
       "deleteRowTitle": "Suppression définitive",
-      "deleteRowBody": "Tes données sont effacées du site immédiatement. Seules les données de facturation sont conservées, par Stripe, selon les obligations comptables.",
+      "deleteRowBody": "Tes données sont effacées du site immédiatement.{role, select, ADMIN {} other { Seules les données de facturation sont conservées, par Stripe, selon les obligations comptables.}}",
       "deleteBtn": "Supprimer mon compte",
       "deleteFailed": "La suppression n'a pas abouti, ton compte existe toujours. Réessaie dans un instant."
     },
     "deleteModal": {
       "step1Title": "Avant de supprimer ton compte",
       "step1Intro": "Cette action ne peut pas être annulée. Voici ce qui sera effacé :",
-      "step1Items": [
-        "Ton profil et ton historique de progression",
-        "Tes badges et les pages publiques de vérification associées",
-        "Ton abonnement à La Quotidienne (résilié immédiatement)"
-      ],
+      "step1Items": {
+        "STUDENT": [
+          "Ton profil et ton historique de progression",
+          "Tes badges et les pages publiques de vérification associées",
+          "Ton abonnement à La Quotidienne (résilié immédiatement)"
+        ],
+        "ADMIN": ["Ton profil et tes sessions"]
+      },
       "step1Export": "Tu peux préférer <link>exporter d'abord tes données</link>.",
       "step1Of2": "Étape 1 sur 2",
       "step2Of2": "Étape 2 sur 2",
@@ -583,6 +585,7 @@
       "sources": "Sources",
       "users": "Comptes",
       "logs": "Traces IA",
+      "account": "Mon compte",
       "back": "Retour au site"
     },
     "home": {

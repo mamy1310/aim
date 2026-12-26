@@ -330,7 +330,7 @@ export default async function LandingPage() {
                 ))}
               </Box>
 
-              {canSubscribe ? (
+              {user?.role === 'ADMIN' ? null : canSubscribe ? (
                 <Button data-testid="landing-subscribe" href="/newsletter" variant="contained">
                   {t('newsletter.cta')}
                 </Button>

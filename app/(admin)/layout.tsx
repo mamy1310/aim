@@ -4,14 +4,16 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 
 import { requireAdmin } from '@/lib/auth/guards';
+import { displayName } from '@/lib/user';
 
 import NavLinks from '../_components/NavLinks';
+import SessionFooter from '../_components/SessionFooter';
 import ThemeToggle from '../_components/ThemeToggle';
 import TopBar from '../_components/TopBar';
 import { container, ghostSx } from '../_components/styles';
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
-  await requireAdmin();
+  const user = await requireAdmin();
   const t = await getTranslations('admin.nav');
 
   return (
@@ -46,6 +48,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
               { label: t('sources'), href: '/admin/newsletter/sources' },
               { label: t('users'), href: '/admin/users' },
               { label: t('logs'), href: '/admin/logs' },
+              { label: t('account'), href: '/admin/account' },
             ]}
           />
         </Box>
@@ -53,6 +56,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
       <Box component="main" sx={{ ...container, py: { xs: 4, md: 6 } }}>
         {children}
       </Box>
+      <SessionFooter name={displayName(user)} accountHref="/admin/account" />
     </>
   );
 }

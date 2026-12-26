@@ -9,6 +9,7 @@ import { stripe } from '@/lib/stripe/client';
 export async function POST() {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 });
+  if (user.role === 'ADMIN') return NextResponse.json({ error: 'forbidden' }, { status: 403 });
   if (!user.emailVerified)
     return NextResponse.json({ error: 'email_not_verified' }, { status: 403 });
   if ((await getNewsletterState(user.id)) !== 'none')

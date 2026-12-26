@@ -6,7 +6,7 @@ import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
-import { getSessionUser } from '@/lib/auth/guards';
+import { getStudent } from '@/lib/auth/guards';
 import { getCourseDetail } from '@/lib/courses/service';
 import { levelKey } from '@/lib/levels';
 
@@ -25,7 +25,7 @@ export default async function CoursePage({ params }: Props) {
   const { slug } = await params;
   const t = await getTranslations('courses');
   const tc = await getTranslations('common');
-  const user = await getSessionUser();
+  const user = await getStudent();
   const course = await getCourseDetail(slug, user?.id);
 
   if (!course) notFound();

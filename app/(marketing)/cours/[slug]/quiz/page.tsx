@@ -4,7 +4,7 @@ import { getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 
-import { requireUser } from '@/lib/auth/guards';
+import { requireStudent } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
 import { getCourseDetail, parseOptions } from '@/lib/courses/service';
 import { shuffleWithSeed } from '@/lib/courses/scoring';
@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function QuizPage({ params }: Props) {
   const { slug } = await params;
   const t = await getTranslations('quiz');
-  const user = await requireUser();
+  const user = await requireStudent();
   const course = await getCourseDetail(slug, user.id);
 
   if (!course || !course.quiz) notFound();

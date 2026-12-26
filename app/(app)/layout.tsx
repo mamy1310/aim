@@ -5,18 +5,17 @@ import Link from '@mui/material/Link';
 
 import TopBar from '../_components/TopBar';
 import NavLinks from '../_components/NavLinks';
+import SessionFooter from '../_components/SessionFooter';
 import ThemeToggle from '../_components/ThemeToggle';
-import { container, serif } from '../_components/styles';
-import { requireUser } from '@/lib/auth/guards';
+import { serif } from '../_components/styles';
+import { requireStudent } from '@/lib/auth/guards';
 import { canReceiveNewsletter } from '@/lib/newsletter/recipients';
-
-import LogoutButton from './LogoutButton';
 import { displayName } from '@/lib/user';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations('dashboard');
   const tn = await getTranslations('newsletter');
-  const user = await requireUser();
+  const user = await requireStudent();
   const receiving = await canReceiveNewsletter(user.id);
   const name = displayName(user);
 
@@ -31,7 +30,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           href: '/dashboard#newsletter',
           dot: receiving ? tn('states.receiving') : undefined,
         },
-        ...(user.role === 'ADMIN' ? [{ label: t('nav.admin'), href: '/admin' }] : []),
       ]}
     />
   );
@@ -88,37 +86,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
     <>
       <TopBar nav={nav} actions={actions} />
       {children}
-      <Box
-        component="footer"
-        sx={{ mt: 3, py: 7, borderTop: '1px solid', borderColor: 'dividerSoft' }}
-      >
-        <Box
-          sx={{
-            ...container,
-            display: 'flex',
-            flexWrap: 'wrap',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            gap: 1.5,
-            fontSize: '12.5px',
-            color: 'text.disabled',
-          }}
-        >
-          <Box component="span">
-            {t('footer.copyright')} · {t('footer.signedInAs', { name })}
-          </Box>
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 2.25 }}>
-            <Link
-              href="/account"
-              underline="none"
-              sx={{ color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
-            >
-              {t('footer.account')}
-            </Link>
-            <LogoutButton />
-          </Box>
-        </Box>
-      </Box>
+      <SessionFooter name={name} accountHref="/account" />
     </>
   );
 }
