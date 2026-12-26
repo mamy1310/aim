@@ -692,7 +692,11 @@
         "reason": "Raison",
         "resummarize": "Relancer le résumé",
         "resummarized": "Résumé créé",
-        "filterAll": "Tous"
+        "filterAll": "Tous",
+        "pagination": "Pages des articles",
+        "previous": "Précédent",
+        "next": "Suivant",
+        "page": "Page {page} sur {pageCount}"
       },
       "issues": {
         "title": "Éditions",

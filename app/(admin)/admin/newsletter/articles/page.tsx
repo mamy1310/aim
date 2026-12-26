@@ -1,34 +1,71 @@
 import { getFormatter, getTranslations } from 'next-intl/server';
 import Box from '@mui/material/Box';
+import Button from '@mui/material/Button';
 import Link from '@mui/material/Link';
 import Typography from '@mui/material/Typography';
 
 import { requireAdmin } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
-import type { ArticleStatus } from '@/lib/generated/prisma/enums';
+import type { Prisma } from '@/lib/generated/prisma/client';
 
 import ResummarizeButton from '../../../_components/ResummarizeButton';
-import { mono, serif } from '../../../../_components/styles';
+import { ghostSx, mono, serif } from '../../../../_components/styles';
 
-const STATUSES: ArticleStatus[] = ['PENDING', 'SUMMARIZED', 'SKIPPED', 'FAILED'];
+const PAGE_SIZE = 25;
 
-type Props = { searchParams: Promise<{ statut?: string }> };
+// DRAFT is not stored on the article: it means its summary sits in an issue not sent yet.
+const FILTERS = ['PENDING', 'SUMMARIZED', 'DRAFT', 'SKIPPED', 'FAILED'] as const;
+
+const notSent = {
+  issue: { status: { not: 'SENT' } },
+} satisfies Prisma.NewsletterIssueItemWhereInput;
+const inDraft = {
+  summary: { items: { some: notSent } },
+} satisfies Prisma.NewsletterArticleWhereInput;
+
+function whereFor(
+  filter: (typeof FILTERS)[number] | undefined,
+): Prisma.NewsletterArticleWhereInput {
+  if (!filter) return {};
+  if (filter === 'DRAFT') return inDraft;
+  if (filter === 'SUMMARIZED') return { status: filter, NOT: inDraft };
+  return { status: filter };
+}
+
+type Props = { searchParams: Promise<{ statut?: string; page?: string }> };
 
 export default async function ArticlesPage({ searchParams }: Props) {
   await requireAdmin();
   const t = await getTranslations('admin.newsletter.articles');
   const ts = await getTranslations('admin.newsletter.statuses');
   const format = await getFormatter();
-  const { statut } = await searchParams;
+  const params = await searchParams;
 
-  const status = STATUSES.find((candidate) => candidate === statut);
+  const filter = FILTERS.find((candidate) => candidate === params.statut);
+  const where = whereFor(filter);
+
+  const pageCount = Math.max(
+    Math.ceil((await prisma.newsletterArticle.count({ where })) / PAGE_SIZE),
+    1,
+  );
+  const page = Math.min(Math.max(Math.trunc(Number(params.page)) || 1, 1), pageCount);
 
   const articles = await prisma.newsletterArticle.findMany({
-    where: status ? { status } : undefined,
-    orderBy: { publishedAt: 'desc' },
-    take: 100,
-    include: { source: { select: { name: true } } },
+    where,
+    orderBy: [{ publishedAt: 'desc' }, { id: 'desc' }],
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
+    include: {
+      source: { select: { name: true } },
+      summary: { select: { items: { where: notSent, select: { id: true } } } },
+    },
   });
+
+  const pageHref = (target: number) =>
+    `/admin/newsletter/articles?${new URLSearchParams({
+      ...(filter ? { statut: filter } : {}),
+      page: String(target),
+    })}`;
 
   return (
     <>
@@ -40,16 +77,16 @@ export default async function ArticlesPage({ searchParams }: Props) {
         <Link
           href="/admin/newsletter/articles"
           underline="none"
-          sx={{ color: status ? 'text.secondary' : 'text.primary' }}
+          sx={{ color: filter ? 'text.secondary' : 'text.primary' }}
         >
           {t('filterAll')}
         </Link>
-        {STATUSES.map((candidate) => (
+        {FILTERS.map((candidate) => (
           <Link
             key={candidate}
             href={`/admin/newsletter/articles?statut=${candidate}`}
             underline="none"
-            sx={{ color: status === candidate ? 'text.primary' : 'text.secondary' }}
+            sx={{ color: filter === candidate ? 'text.primary' : 'text.secondary' }}
           >
             {ts(candidate)}
           </Link>
@@ -71,6 +108,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
           {articles.map((article, index) => (
             <Box
               key={article.id}
+              data-testid="article-row"
               sx={{
                 display: 'grid',
                 gridTemplateColumns: { xs: '1fr', md: '1fr auto auto' },
@@ -107,7 +145,7 @@ export default async function ArticlesPage({ searchParams }: Props) {
                   color: article.status === 'FAILED' ? 'error.main' : 'text.disabled',
                 }}
               >
-                {ts(article.status)}
+                {ts(article.summary?.items.length ? 'DRAFT' : article.status)}
               </Box>
               {article.status === 'FAILED' || article.status === 'SKIPPED' ? (
                 <ResummarizeButton articleId={article.id} />
@@ -118,6 +156,38 @@ export default async function ArticlesPage({ searchParams }: Props) {
           ))}
         </Box>
       )}
+
+      {pageCount > 1 ? (
+        <Box
+          component="nav"
+          aria-label={t('pagination')}
+          sx={{ display: 'flex', gap: 1.5, mt: 2, alignItems: 'center', justifyContent: 'center' }}
+        >
+          <Button
+            data-testid="articles-previous"
+            size="small"
+            variant="outlined"
+            sx={ghostSx}
+            href={pageHref(page - 1)}
+            disabled={page === 1}
+          >
+            {t('previous')}
+          </Button>
+          <Box data-testid="articles-page" sx={{ ...mono, fontSize: '10.5px' }}>
+            {t('page', { page, pageCount })}
+          </Box>
+          <Button
+            data-testid="articles-next"
+            size="small"
+            variant="outlined"
+            sx={ghostSx}
+            href={pageHref(page + 1)}
+            disabled={page === pageCount}
+          >
+            {t('next')}
+          </Button>
+        </Box>
+      ) : null}
     </>
   );
 }
