@@ -138,7 +138,7 @@
     "greeting": {
       "hello": "Bonjour <em>{name}</em>.",
       "orientation": "Tu as une leçon en cours. Reprends quand tu veux, rien ne se perd.",
-      "orientationEmpty": "Choisis un premier parcours, tu avances à ton rythme."
+      "orientationEmpty": "Choisis un parcours, tu avances à ton rythme."
     },
     "resume": {
       "title": "À reprendre",

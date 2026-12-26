@@ -14,11 +14,9 @@ export function illustrationFor(seed: string): Illustration {
 export async function getDashboardData(userId: string) {
   const [enrollments, badges] = await Promise.all([
     prisma.enrollment.findMany({
-      where: { userId, course: { published: true } },
+      where: { userId, completedAt: null, course: { published: true } },
       orderBy: { lastAccessedAt: 'desc' },
       select: {
-        progress: true,
-        completedAt: true,
         course: {
           select: {
             id: true,

@@ -83,7 +83,7 @@ describe('tableau de bord', () => {
     });
   });
 
-  it('liste les attestations obtenues', async () => {
+  it('liste les attestations obtenues et retire le cours termine des cours a reprendre', async () => {
     const { user, course } = await seedLearner();
     for (const lesson of course.lessons) await completeLesson(user, lesson.id);
     const questions = await prisma.question.findMany({ where: { quizId: course.quiz!.id } });
@@ -96,6 +96,7 @@ describe('tableau de bord', () => {
     const data = await getDashboardData(user.id);
     expect(data.badges).toHaveLength(1);
     expect(data.badges[0].title).toBe('Cours du tableau de bord');
+    expect(data.courses).toEqual([]);
   });
 
   it('choisit une illustration stable pour une meme graine', () => {
