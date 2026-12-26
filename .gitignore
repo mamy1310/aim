@@ -47,6 +47,7 @@ next-env.d.ts
 !README.md
 
 .claude/*
+.mcp.json
 skills-lock.json
 
 # prisma generated client

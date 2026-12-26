@@ -75,6 +75,7 @@ et écrivent dans la base locale.
 | `pnpm format` / `pnpm format:check`   | Prettier                                                               |
 | `pnpm test` / `pnpm test:watch`       | tests unitaires (Vitest)                                               |
 | `pnpm test:integration`               | tests d'intégration (démarre la base de test, applique les migrations) |
+| `pnpm test:coverage`                  | tests unitaires et d'intégration avec couverture (base de test lancée) |
 | `pnpm test:e2e` / `pnpm test:e2e:ui`  | tests end to end (Playwright)                                          |
 | `pnpm db:migrate` / `pnpm db:deploy`  | migrations Prisma                                                      |
 | `pnpm db:generate` / `pnpm db:studio` | client Prisma et Prisma Studio                                         |
@@ -85,8 +86,8 @@ et écrivent dans la base locale.
 ## Structure
 
 ```
-app/          routes App Router : (marketing), (auth), (app), api
-lib/          logique métier testable : db, ai, newsletter, auth, stripe
+app/          routes App Router : (marketing), (auth), (app), (admin), api
+lib/          logique métier testable : db, ai, courses, newsletter, auth, stripe
 mocks/        simulateur local des services externes
 prisma/       schéma, migrations, seed
 messages/     traductions next-intl (fr)
@@ -147,8 +148,9 @@ Créer un compte, relever `DEEPSEEK_API_KEY` et créditer quelques dollars. Lais
 
 Créer le projet à partir du dépôt, plan Hobby suffisant. Renseigner toutes les variables de
 `.env.example`, sauf `STRIPE_API_BASE`, `RESEND_BASE_URL`, `RSS_BASE_URL` et `MOCKS_URL`, réservées
-au local, et avec de vraies valeurs à la place des factices. La commande de build (`pnpm build`) génère le client Prisma ; ajouter
-`prisma migrate deploy` à la commande de build ou l'exécuter avant chaque mise en production.
+au local, et avec de vraies valeurs à la place des factices. Vercel lance le script `vercel-build` :
+il génère le client Prisma, applique les migrations à la base de `DIRECT_URL`, puis construit
+l'application. Donner aux previews une autre base que celle de production.
 Activer « Wait for Checks » pour que Vercel attende la CI. Brancher le domaine.
 
 ### 6. Crons GitHub Actions
