@@ -184,8 +184,9 @@ réactiver avec `gh workflow enable <fichier>`, ou depuis l'onglet Actions.
 ### 7. Google OAuth (facultatif)
 
 Créer un projet Google Cloud, configurer l'écran de consentement, créer un identifiant OAuth et
-déclarer la redirection `https://<domaine>/api/auth/callback/google`. Sans `GOOGLE_CLIENT_ID` ni
-`GOOGLE_CLIENT_SECRET`, le bouton Google n'est pas affiché.
+déclarer la redirection `https://<domaine>/api/auth/callback/google`. Le bouton Google
+ne s'affiche que si `GOOGLE_CLIENT_SECRET` est rempli et si `GOOGLE_CLIENT_ID` finit par
+`.apps.googleusercontent.com`.
 
 ### 8. Contenu
 

@@ -62,6 +62,9 @@ export const env = {
   get google() {
     const clientId = process.env.GOOGLE_CLIENT_ID;
     const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
-    return clientId && clientSecret ? { clientId, clientSecret } : null;
+    // Every real Google client ID has this suffix: a placeholder hides the button instead of breaking it.
+    return clientId?.endsWith('.apps.googleusercontent.com') && clientSecret
+      ? { clientId, clientSecret }
+      : null;
   },
 };
