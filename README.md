@@ -174,6 +174,13 @@ main via `workflow_dispatch` avant de compter sur les horaires.
 comptes étudiants sans connexion depuis trois ans (durées annoncées dans la politique de
 confidentialité).
 
+Un sixième workflow, `keep-supabase-active`, appelle `/cours` toutes les six heures. Cette page
+interroge la base à chaque appel, ce qui évite la mise en pause du projet Supabase gratuit après
+sept jours sans activité. Il ne demande aucun secret, et son échec signale une production en panne.
+
+GitHub désactive les workflows planifiés d'un dépôt public après 60 jours sans activité. Les
+réactiver avec `gh workflow enable <fichier>`, ou depuis l'onglet Actions.
+
 ### 7. Google OAuth (facultatif)
 
 Créer un projet Google Cloud, configurer l'écran de consentement, créer un identifiant OAuth et

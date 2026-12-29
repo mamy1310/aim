@@ -1,0 +1,21 @@
+name: Maintien de la base Supabase active
+
+# Supabase pauses a free project after 7 days of low database activity. /cours is never cached:
+# each call queries the database, so no database secret is needed here.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  call:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Requete a la base par la page des cours
+        run: >-
+          curl --fail --silent --show-error --output /dev/null --max-time 30
+          --retry 3 --retry-delay 20 --retry-all-errors
+          https://aim-azure.vercel.app/cours
