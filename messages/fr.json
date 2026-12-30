@@ -831,7 +831,7 @@
     "checkoutTerms": "Je demande l'accès immédiat à La Quotidienne et je renonce expressément à mon droit de rétractation de quatorze jours. J'accepte les <link>conditions générales</link>."
   },
   "legal": {
-    "updated": "Dernière mise à jour : novembre 2026",
+    "updated": "Dernière mise à jour : décembre 2026",
     "mentions": {
       "title": "Mentions légales",
       "description": "Éditeur, hébergeur et contact du site AIm.",
@@ -959,7 +959,7 @@
           "body": [
             "Compte : adresse e-mail, prénom et nom, mot de passe sous forme de condensat, date de confirmation de l'adresse, date de dernière connexion. En cas de connexion avec Google : identifiant du compte Google et jetons de connexion.",
             "Apprentissage : cours suivis, leçons terminées, tentatives de quiz, attestations délivrées. La page de vérification d'une attestation, accessible à toute personne qui en a le lien, affiche tes prénom et nom, l'intitulé du cours et la date de délivrance.",
-            "Abonnement : identifiants client et abonnement Stripe, statut du paiement, préférence de niveau. Aucune coordonnée bancaire n'est stockée par AIm : elles sont saisies directement chez Stripe.",
+            "Abonnement : identifiants client et abonnement Stripe, statut du paiement, préférence de niveau. Lors de l'abonnement, ton adresse e-mail, tes prénom et nom et la date de ta renonciation au droit de rétractation sont transmis à Stripe. Aucune coordonnée bancaire n'est stockée par AIm : elles sont saisies directement chez Stripe.",
             "Technique : cookie de session nécessaire au fonctionnement du compte, adresse IP lors des tentatives de connexion pour bloquer les attaques par force brute."
           ]
         },
