@@ -106,7 +106,7 @@
         },
         {
           "q": "Mes données servent-elles à entraîner une IA ?",
-          "a": "Non. Tes réponses aux quiz, ta progression et ton e-mail restent sur nos serveurs en France et ne sont jamais utilisés pour entraîner un modèle, ni revendus. La politique complète est détaillée dans la page Confidentialité."
+          "a": "Non. Tes réponses aux quiz, ta progression et ton e-mail ne sont jamais utilisés pour entraîner un modèle, ni revendus. La politique complète est détaillée dans la page Confidentialité."
         },
         {
           "q": "Les badges sont-ils reconnus par les employeurs ?",
@@ -911,7 +911,7 @@
         {
           "heading": "Prix et paiement",
           "body": [
-            "Le prix est de 2,99 euros toutes taxes comprises par mois. Le paiement est prélevé mensuellement par Stripe Payments Europe. La taxe sur la valeur ajoutée applicable est calculée par Stripe selon le pays de résidence déclaré."
+            "Le prix est de 2,99 euros toutes taxes comprises par mois. Le paiement est prélevé mensuellement par Stripe Payments Europe."
           ]
         },
         {
