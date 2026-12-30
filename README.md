@@ -139,7 +139,8 @@ En production, ne pas définir `STRIPE_API_BASE` : cette variable ne sert qu'à 
 ### 3. Resend
 
 Créer un compte, vérifier le domaine d'envoi, relever `RESEND_API_KEY`, puis définir `EMAIL_FROM`
-et `ADMIN_NOTIFICATION_EMAIL`.
+et `ADMIN_NOTIFICATION_EMAIL`. Le domaine d'envoi ne reçoit rien : les réponses vont à `REPLY_TO`
+(`lib/email/send.ts`), l'adresse de contact des mentions légales.
 
 ### 4. DeepSeek
 

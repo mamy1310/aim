@@ -4,6 +4,9 @@ import { Resend } from 'resend';
 
 import { env } from '@/lib/env';
 
+// The sending domain cannot receive mail: replies go to the public address of the legal pages.
+export const REPLY_TO = 'mamitiana_rakotoarisoa@outlook.com';
+
 export type EmailMessage = {
   to: string | string[];
   subject: string;
@@ -30,6 +33,7 @@ export async function sendEmail(message: EmailMessage): Promise<void> {
   const resend = new Resend(apiKey);
   const { error } = await resend.emails.send({
     from: env.emailFrom,
+    replyTo: REPLY_TO,
     to: message.to,
     subject: message.subject,
     html: message.html,
@@ -53,6 +57,7 @@ export async function sendBatch(messages: EmailMessage[]): Promise<void> {
     const { error } = await resend.batch.send(
       chunk.map((message) => ({
         from: env.emailFrom,
+        replyTo: REPLY_TO,
         to: message.to,
         subject: message.subject,
         html: message.html,
