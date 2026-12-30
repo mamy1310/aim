@@ -406,7 +406,6 @@
       "status": "Statut",
       "renewal": "Prochaine échéance",
       "cancelAtPeriodEnd": "Ton abonnement prendra fin à la prochaine échéance.",
-      "subscribe": "M'abonner",
       "manage": "Gérer mon abonnement",
       "success": "Paiement enregistré. Confirme ton adresse via l'e-mail reçu pour lancer les envois.",
       "canceled": "Paiement annulé, rien n'a été débité.",
@@ -833,7 +832,7 @@
       "unsubscribed": "Tu ne reçois plus les envois, mais ton paiement continue. Pour l'arrêter, gère ton abonnement depuis ton compte.",
       "paymentIssue": "Ton dernier paiement n'a pas abouti. Mets à jour ton moyen de paiement depuis ton compte pour recevoir les envois."
     },
-    "checkoutTerms": "Je demande l'accès immédiat à La Quotidienne et je renonce expressément à mon droit de rétractation de quatorze jours. J'accepte les [conditions générales]({url})."
+    "checkoutTerms": "Je demande l'accès immédiat à La Quotidienne et je renonce expressément à mon droit de rétractation de quatorze jours. J'accepte les <link>conditions générales</link>."
   },
   "legal": {
     "updated": "Dernière mise à jour : novembre 2026",

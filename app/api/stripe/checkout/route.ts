@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { getTranslations } from 'next-intl/server';
 
 import { getSessionUser } from '@/lib/auth/guards';
 import { prisma } from '@/lib/db';
@@ -7,7 +6,7 @@ import { env } from '@/lib/env';
 import { getNewsletterState } from '@/lib/newsletter/state';
 import { stripe } from '@/lib/stripe/client';
 
-export async function POST() {
+export async function POST(request: Request) {
   const user = await getSessionUser();
   if (!user) return NextResponse.json({ error: 'unauthenticated' }, { status: 401 });
   if (user.role === 'ADMIN') return NextResponse.json({ error: 'forbidden' }, { status: 403 });
@@ -15,6 +14,11 @@ export async function POST() {
     return NextResponse.json({ error: 'email_not_verified' }, { status: 403 });
   if ((await getNewsletterState(user.id)) !== 'none')
     return NextResponse.json({ error: 'already_subscribed' }, { status: 409 });
+
+  // Express waiver of the withdrawal right (code de la consommation, L221-28), ticked in SubscribeForm.
+  const body = await request.json().catch(() => null);
+  if (body?.waiver !== true)
+    return NextResponse.json({ error: 'waiver_required' }, { status: 400 });
 
   const client = stripe();
   const record = await prisma.user.findUniqueOrThrow({
@@ -39,15 +43,9 @@ export async function POST() {
     client_reference_id: user.id,
     metadata: { userId: user.id },
     line_items: [{ price: env.stripePriceId, quantity: 1 }],
-    // Express waiver of the withdrawal right (code de la consommation, L221-28).
-    // Needs a terms of service URL in the Stripe Dashboard, Settings > Public details.
-    consent_collection: { terms_of_service: 'required' },
-    custom_text: {
-      terms_of_service_acceptance: {
-        message: (await getTranslations('newsletter'))('checkoutTerms', {
-          url: `${env.siteUrl}/cgv`,
-        }),
-      },
+    // Proof of the waiver, kept by Stripe with the subscription.
+    subscription_data: {
+      metadata: { userId: user.id, waiverAcceptedAt: new Date().toISOString() },
     },
     success_url: `${env.siteUrl}/account/billing?success=1`,
     cancel_url: `${env.siteUrl}/account/billing?canceled=1`,

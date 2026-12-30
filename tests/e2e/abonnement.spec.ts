@@ -21,6 +21,11 @@ test.describe('parcours abonnement', () => {
       route.fulfill({ body: 'Stripe' }),
     );
     await page.getByTestId('newsletter-subscribe').click();
+    await expect(page.locator('input:invalid')).toHaveCount(1);
+    await expect(page).toHaveURL(/\/newsletter$/);
+
+    await page.getByTestId('checkout-terms').check();
+    await page.getByTestId('newsletter-subscribe').click();
     await page.waitForURL('https://checkout.stripe.com/**');
 
     const now = Math.floor(Date.now() / 1000);
@@ -88,7 +93,9 @@ test.describe('parcours abonnement', () => {
     const user = await createVerifiedUser(email);
 
     await signIn(page, email);
-    const response = await page.request.post('/api/stripe/checkout');
+    expect((await page.request.post('/api/stripe/checkout')).status()).toBe(400);
+
+    const response = await page.request.post('/api/stripe/checkout', { data: { waiver: true } });
     expect(response.ok()).toBeTruthy();
     expect((await response.json()).url).toContain('http');
 

@@ -8,6 +8,7 @@ import Button from '@mui/material/Button';
 import { postJson } from '@/lib/client-action';
 
 import { ghostSx } from '../../../_components/styles';
+import SubscribeForm from '../../../_components/SubscribeForm';
 
 export default function BillingActions({
   canSubscribe,
@@ -21,10 +22,10 @@ export default function BillingActions({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
 
-  async function go(endpoint: string) {
+  async function openPortal() {
     setPending(true);
     setError('');
-    const response = await postJson<{ url?: string }>(endpoint);
+    const response = await postJson<{ url?: string }>('/api/stripe/portal');
 
     if (!response.ok || !response.data.url) {
       setPending(false);
@@ -35,18 +36,8 @@ export default function BillingActions({
   }
 
   return (
-    <Box sx={{ display: 'flex', gap: 2, alignItems: 'center', flexWrap: 'wrap' }}>
-      {canSubscribe ? (
-        <Button
-          data-testid="billing-subscribe"
-          variant="contained"
-          size="small"
-          disabled={pending}
-          onClick={() => go('/api/stripe/checkout')}
-        >
-          {t('subscribe')}
-        </Button>
-      ) : null}
+    <Box sx={{ display: 'grid', gap: 2, justifyItems: 'flex-start' }}>
+      {canSubscribe ? <SubscribeForm testId="billing-subscribe" size="small" /> : null}
       {hasCustomer ? (
         <Button
           data-testid="billing-portal"
@@ -54,7 +45,7 @@ export default function BillingActions({
           size="small"
           sx={ghostSx}
           disabled={pending}
-          onClick={() => go('/api/stripe/portal')}
+          onClick={openPortal}
         >
           {t('manage')}
         </Button>
