@@ -15,25 +15,21 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t('title'), description: t('description') };
 }
 
-type Props = { searchParams: Promise<{ confirmation?: string; desabonnement?: string }> };
+type Props = { searchParams: Promise<{ desabonnement?: string }> };
 
 export default async function NewsletterPage({ searchParams }: Props) {
   const t = await getTranslations('newsletter');
   const user = await getSessionUser();
-  const { confirmation, desabonnement } = await searchParams;
+  const { desabonnement } = await searchParams;
 
   const state = await getCtaState(user);
 
   const notice =
-    confirmation === 'ok'
-      ? 'confirmationOk'
-      : confirmation === 'invalide'
-        ? 'confirmationInvalid'
-        : desabonnement === 'ok'
-          ? 'unsubscribeOk'
-          : desabonnement === 'invalide'
-            ? 'unsubscribeInvalid'
-            : null;
+    desabonnement === 'ok'
+      ? 'unsubscribeOk'
+      : desabonnement === 'invalide'
+        ? 'unsubscribeInvalid'
+        : null;
 
   const bullets = t.raw('bullets') as string[];
 

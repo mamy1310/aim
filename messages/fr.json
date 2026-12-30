@@ -407,7 +407,7 @@
       "renewal": "Prochaine échéance",
       "cancelAtPeriodEnd": "Ton abonnement prendra fin à la prochaine échéance.",
       "manage": "Gérer mon abonnement",
-      "success": "Paiement enregistré. Confirme ton adresse via l'e-mail reçu pour lancer les envois.",
+      "success": "Paiement enregistré. Tu recevras La Quotidienne dès le prochain envoi.",
       "canceled": "Paiement annulé, rien n'a été débité.",
       "newsletterState": "Envois",
       "statuses": {
@@ -475,12 +475,12 @@
       "TOOLING": "Outils",
       "OTHER": "Autre"
     },
-    "newsletterOptIn": {
-      "subject": "Confirme ton abonnement à la newsletter",
-      "preheader": "Un dernier clic avant de recevoir La Quotidienne.",
-      "heading": "Confirme ton abonnement",
-      "body": "Ton paiement est enregistré. Confirme ton adresse pour commencer à recevoir la newsletter quotidienne. Sans cette confirmation, aucun envoi ne part.",
-      "cta": "Confirmer mon abonnement",
+    "newsletterWelcome": {
+      "subject": "Bienvenue, ton abonnement est actif",
+      "preheader": "Tu recevras La Quotidienne dès le prochain envoi.",
+      "heading": "Ton abonnement est actif",
+      "body": "Ton paiement est enregistré, tu n'as rien d'autre à faire : tu recevras La Quotidienne dès le prochain envoi.",
+      "cta": "Gérer mon abonnement",
       "footer": "Tu peux te désabonner à tout moment depuis le lien présent dans chaque envoi.",
       "withdrawal": "Tu as demandé l'accès immédiat à La Quotidienne et renoncé à ton droit de rétractation de quatorze jours, comme le prévoit l'article L221-28 du code de la consommation. Conditions générales : {url}"
     },
@@ -814,21 +814,17 @@
     "ctaLoading": "Redirection en cours",
     "loginFirst": "Connecte-toi pour t'abonner",
     "verifyFirst": "Confirme ton adresse e-mail pour t'abonner",
-    "confirmationOk": "Abonnement confirmé. Le premier envoi arrive au prochain passage.",
-    "confirmationInvalid": "Ce lien de confirmation n'est plus valable.",
     "unsubscribeOk": "Tu es désabonné des envois. Pour annuler ton paiement, gère ton abonnement depuis <link>ton compte</link>.",
     "unsubscribeInvalid": "Ce lien de désabonnement n'est plus valable.",
     "error": "La redirection vers le paiement a échoué. Réessaie dans un instant.",
     "states": {
       "none": "Non abonné",
       "receiving": "Abonné",
-      "waitingConfirmation": "En attente de confirmation",
       "unsubscribed": "Désabonné des envois",
       "paymentIssue": "Paiement à régulariser"
     },
     "stateDetails": {
       "receiving": "Tu es abonné à La Quotidienne.",
-      "waitingConfirmation": "Ton abonnement est actif : confirme ton adresse via le lien reçu par e-mail pour recevoir les envois.",
       "unsubscribed": "Tu ne reçois plus les envois, mais ton paiement continue. Pour l'arrêter, gère ton abonnement depuis ton compte.",
       "paymentIssue": "Ton dernier paiement n'a pas abouti. Mets à jour ton moyen de paiement depuis ton compte pour recevoir les envois."
     },

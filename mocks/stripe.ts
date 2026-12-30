@@ -1,3 +1,4 @@
+import { prisma } from '@/lib/db';
 import { escapeHtml } from '@/lib/email/layout';
 
 import {
@@ -20,12 +21,19 @@ type Checkout = {
 const checkouts = new Map<string, Checkout>();
 const portals = new Map<string, { customer: string; returnUrl: string }>();
 
-const subscriptionIdOf = (customer: string) => `sub_mock_${customer}`;
+// Like Stripe, each payment creates a new subscription: the portal acts on the latest one.
+async function latestSubscriptionId(customer: string): Promise<string> {
+  const { stripeSubscriptionId } = await prisma.stripeSubscription.findFirstOrThrow({
+    where: { user: { stripeCustomerId: customer } },
+    orderBy: { createdAt: 'desc' },
+  });
+  return stripeSubscriptionId;
+}
 
-function subscription(customer: string, overrides: Record<string, unknown> = {}) {
+function subscription(id: string, customer: string, overrides: Record<string, unknown> = {}) {
   const now = Math.floor(Date.now() / 1000);
   return {
-    id: subscriptionIdOf(customer),
+    id,
     customer,
     status: 'active',
     cancel_at_period_end: false,
@@ -43,11 +51,11 @@ function subscription(customer: string, overrides: Record<string, unknown> = {})
   };
 }
 
-function invoice(customer: string) {
+function invoice(subscriptionId: string, customer: string) {
   const now = Math.floor(Date.now() / 1000);
   return {
     customer,
-    parent: { subscription_details: { subscription: subscriptionIdOf(customer) } },
+    parent: { subscription_details: { subscription: subscriptionId } },
     lines: { data: [{ period: { start: now, end: now + THIRTY_DAYS_S } }] },
   };
 }
@@ -83,29 +91,32 @@ async function forward({ path, headers, body }: MockRequest, method: Route['meth
 
 const PORTAL_ACTIONS: Record<
   string,
-  { label: string; run: (customer: string) => Promise<unknown> }
+  { label: string; run: (id: string, customer: string) => Promise<unknown> }
 > = {
   cancel: {
     label: "Résilier à l'échéance",
-    run: (customer) =>
-      emit('customer.subscription.updated', subscription(customer, { cancel_at_period_end: true })),
+    run: (id, customer) =>
+      emit(
+        'customer.subscription.updated',
+        subscription(id, customer, { cancel_at_period_end: true }),
+      ),
   },
   resume: {
     label: "Reprendre l'abonnement",
-    run: (customer) => emit('customer.subscription.updated', subscription(customer)),
+    run: (id, customer) => emit('customer.subscription.updated', subscription(id, customer)),
   },
   end: {
     label: "Arriver à la fin de l'abonnement",
-    run: (customer) =>
-      emit('customer.subscription.deleted', subscription(customer, { status: 'canceled' })),
+    run: (id, customer) =>
+      emit('customer.subscription.deleted', subscription(id, customer, { status: 'canceled' })),
   },
   fail: {
     label: 'Faire échouer le prélèvement',
-    run: (customer) => emit('invoice.payment_failed', invoice(customer)),
+    run: (id, customer) => emit('invoice.payment_failed', invoice(id, customer)),
   },
   pay: {
     label: 'Réussir le prélèvement',
-    run: (customer) => emit('invoice.payment_succeeded', invoice(customer)),
+    run: (id, customer) => emit('invoice.payment_succeeded', invoice(id, customer)),
   },
 };
 
@@ -186,15 +197,16 @@ export const stripeRoutes: Route[] = [
       if (!checkout) return notFound();
 
       const { customer, userId, successUrl } = checkout;
+      const subscriptionId = `sub_mock_${id}`;
       await emit('checkout.session.completed', {
         id,
         customer,
         client_reference_id: userId,
         metadata: { userId },
-        subscription: subscriptionIdOf(customer),
+        subscription: subscriptionId,
       });
-      await emit('customer.subscription.created', subscription(customer));
-      await emit('invoice.payment_succeeded', invoice(customer));
+      await emit('customer.subscription.created', subscription(subscriptionId, customer));
+      await emit('invoice.payment_succeeded', invoice(subscriptionId, customer));
       return redirect(successUrl);
     },
   },
@@ -222,7 +234,7 @@ export const stripeRoutes: Route[] = [
       const action = PORTAL_ACTIONS[key];
       if (!portal || !action) return notFound();
 
-      await action.run(portal.customer);
+      await action.run(await latestSubscriptionId(portal.customer), portal.customer);
       return redirect(portal.returnUrl);
     },
   },

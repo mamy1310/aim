@@ -21,13 +21,12 @@ async function seedSubscriber(
   email: string,
   maxLevel: number | null,
   options: {
-    confirmed?: boolean;
     unsubscribed?: boolean;
     status?: string;
     verified?: boolean;
   } = {},
 ) {
-  const { confirmed = true, unsubscribed = false, status = 'active', verified = true } = options;
+  const { unsubscribed = false, status = 'active', verified = true } = options;
 
   return prisma.user.create({
     data: {
@@ -36,9 +35,7 @@ async function seedSubscriber(
       stripeCustomerId: `cus_${email}`,
       newsletterSubscription: {
         create: {
-          confirmed,
           confirmToken: `token-${email}`.padEnd(32, '0').slice(0, 32),
-          confirmedAt: confirmed ? new Date() : null,
           unsubscribedAt: unsubscribed ? new Date() : null,
           maxLevel,
         },
@@ -101,8 +98,9 @@ describe('envoi d une edition', () => {
   it('n envoie qu aux abonnes eligibles et marque l edition envoyee', async () => {
     await seedSubscriber('tout@example.com', null);
     await seedSubscriber('niveau1@example.com', 1);
-    await seedSubscriber('nonconfirme@example.com', null, { confirmed: false });
     await seedSubscriber('desabonne@example.com', null, { unsubscribed: true });
+    const { id: userId } = await seedSubscriber('sansligne@example.com', null);
+    await prisma.newsletterSubscription.delete({ where: { userId } });
     await seedSubscriber('impaye@example.com', null, { status: 'canceled' });
     await seedSubscriber('nonverifie@example.com', null, { verified: false });
 

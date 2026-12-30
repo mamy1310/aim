@@ -68,7 +68,6 @@ async function seedCourse({ data, lessons, questions }: CourseSeed) {
 async function seedSubscription(user: { id: string; stripeCustomerId: string | null }) {
   const now = new Date();
   const stripeCustomerId = user.stripeCustomerId ?? `cus_seed_${user.id}`;
-  // Same id as the simulated billing portal, so its buttons act on this subscription.
   const stripeSubscriptionId = `sub_mock_${stripeCustomerId}`;
 
   await prisma.user.update({
@@ -78,7 +77,7 @@ async function seedSubscription(user: { id: string; stripeCustomerId: string | n
       newsletterSubscription: {
         upsert: {
           update: {},
-          create: { confirmed: true, confirmedAt: now, confirmToken: generateToken() },
+          create: { confirmToken: generateToken() },
         },
       },
       stripeSubscriptions: {

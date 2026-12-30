@@ -3,8 +3,8 @@ import { sendEmail } from '@/lib/email/send';
 import { getEmailTranslations } from '@/lib/i18n/emails';
 import { env } from '@/lib/env';
 
-export async function sendDoubleOptInEmail(to: string, token: string): Promise<void> {
-  const t = getEmailTranslations('newsletterOptIn');
+export async function sendWelcomeEmail(to: string): Promise<void> {
+  const t = getEmailTranslations('newsletterWelcome');
 
   await sendEmail({
     to,
@@ -13,7 +13,7 @@ export async function sendDoubleOptInEmail(to: string, token: string): Promise<v
       preheader: t('preheader'),
       heading: t('heading'),
       paragraphs: [t('body'), t('withdrawal', { url: `${env.siteUrl}/cgv` })],
-      cta: { label: t('cta'), url: `${env.siteUrl}/api/newsletter/confirm/${token}` },
+      cta: { label: t('cta'), url: `${env.siteUrl}/account/billing` },
       footer: t('footer'),
     }),
   });

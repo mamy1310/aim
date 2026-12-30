@@ -3,7 +3,7 @@ import Stripe from 'stripe';
 
 import { prisma } from '@/lib/db';
 import { handleStripeEvent } from '@/lib/stripe/webhook';
-import { confirmSubscription, unsubscribe } from '@/lib/newsletter/subscription';
+import { unsubscribe } from '@/lib/newsletter/subscription';
 import { canReceiveNewsletter } from '@/lib/newsletter/recipients';
 import { getNewsletterState } from '@/lib/newsletter/state';
 
@@ -63,7 +63,7 @@ describe('cycle de vie de l abonnement', () => {
     expect(updated.stripeCustomerId).toBe(CUSTOMER);
   });
 
-  it('cree l abonnement, le double opt-in et envoie l email de confirmation', async () => {
+  it('cree l abonnement, lance les envois et souhaite la bienvenue', async () => {
     const user = await seedUser();
 
     await handleStripeEvent(stripeEvent('customer.subscription.created'));
@@ -77,10 +77,46 @@ describe('cycle de vie de l abonnement', () => {
     const newsletter = await prisma.newsletterSubscription.findUniqueOrThrow({
       where: { userId: user.id },
     });
-    expect(newsletter.confirmed).toBe(false);
     expect(newsletter.confirmToken).toHaveLength(32);
     expect(sentEmails).toHaveLength(1);
     expect(sentEmails[0].to).toBe(user.email);
+    expect(sentEmails[0].text).toContain('L221-28');
+    expect(await canReceiveNewsletter(user.id)).toBe(true);
+  });
+
+  it('attend le paiement avant de souhaiter la bienvenue', async () => {
+    const user = await seedUser();
+    await handleStripeEvent(stripeEvent('customer.subscription.created', { status: 'incomplete' }));
+    expect(sentEmails).toHaveLength(0);
+    expect(await getNewsletterState(user.id)).toBe('paymentIssue');
+
+    await handleStripeEvent(stripeEvent('invoice.payment_failed'));
+    await handleStripeEvent(stripeEvent('invoice.payment_succeeded'));
+    sentEmails.length = 0;
+    await handleStripeEvent(stripeEvent('customer.subscription.updated'));
+    await handleStripeEvent(stripeEvent('customer.subscription.updated'));
+    expect(sentEmails).toHaveLength(1);
+    expect(await getNewsletterState(user.id)).toBe('receiving');
+  });
+
+  it('garde le statut a jour quand la creation arrive apres la mise a jour', async () => {
+    const user = await seedUser();
+    await handleStripeEvent(stripeEvent('customer.subscription.updated'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created', { status: 'incomplete' }));
+
+    expect(await getNewsletterState(user.id)).toBe('receiving');
+    expect(sentEmails).toHaveLength(1);
+  });
+
+  it('n envoie qu une bienvenue quand deux evenements arrivent en meme temps', async () => {
+    await seedUser();
+    await handleStripeEvent(stripeEvent('customer.subscription.created', { status: 'incomplete' }));
+
+    await Promise.all([
+      handleStripeEvent(stripeEvent('customer.subscription.updated')),
+      handleStripeEvent(stripeEvent('customer.subscription.updated')),
+    ]);
+    expect(sentEmails).toHaveLength(1);
   });
 
   it('reste identique quand Stripe rejoue le meme evenement', async () => {
@@ -170,27 +206,13 @@ describe('cycle de vie de l abonnement', () => {
   });
 });
 
-describe('double opt-in et desabonnement', () => {
-  it('ne rend eligible qu apres confirmation', async () => {
-    const user = await seedUser();
-    await handleStripeEvent(stripeEvent('customer.subscription.created'));
-
-    expect(await canReceiveNewsletter(user.id)).toBe(false);
-
-    const token = (
-      await prisma.newsletterSubscription.findUniqueOrThrow({ where: { userId: user.id } })
-    ).confirmToken;
-    expect(await confirmSubscription(token)).toBe(true);
-    expect(await canReceiveNewsletter(user.id)).toBe(true);
-  });
-
+describe('desabonnement', () => {
   it('arrete les envois sans toucher a l abonnement Stripe', async () => {
     const user = await seedUser();
     await handleStripeEvent(stripeEvent('customer.subscription.created'));
     const token = (
       await prisma.newsletterSubscription.findUniqueOrThrow({ where: { userId: user.id } })
     ).confirmToken;
-    await confirmSubscription(token);
 
     expect(await unsubscribe(token)).toBe(true);
     expect(await canReceiveNewsletter(user.id)).toBe(false);
@@ -201,33 +223,31 @@ describe('double opt-in et desabonnement', () => {
     expect(subscription.status).toBe('active');
   });
 
-  it('relance le double opt-in quand un desabonne se reabonne', async () => {
+  it('relance les envois quand un desabonne se reabonne', async () => {
     const user = await seedUser();
     await handleStripeEvent(stripeEvent('customer.subscription.created'));
     const before = await prisma.newsletterSubscription.findUniqueOrThrow({
       where: { userId: user.id },
     });
-    await confirmSubscription(before.confirmToken);
     await unsubscribe(before.confirmToken);
     sentEmails.length = 0;
 
-    const inOneHour = Math.floor(Date.now() / 1000) + 3600;
-    await handleStripeEvent(
-      stripeEvent('customer.subscription.created', { id: 'sub_test_2' }, { created: inOneHour }),
-    );
+    await handleStripeEvent(stripeEvent('customer.subscription.created', { id: 'sub_test_2' }));
 
-    const after = await prisma.newsletterSubscription.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
-    expect(after).toMatchObject({ confirmed: false, confirmedAt: null, unsubscribedAt: null });
-    expect(after.confirmToken).not.toBe(before.confirmToken);
     expect(sentEmails).toHaveLength(1);
-
-    await confirmSubscription(after.confirmToken);
     expect(await canReceiveNewsletter(user.id)).toBe(true);
   });
 
-  it('ignore l ancien evenement rejoue apres un desabonnement', async () => {
+  it('souhaite la bienvenue a chaque nouvel abonnement paye', async () => {
+    await seedUser();
+    await handleStripeEvent(stripeEvent('customer.subscription.created'));
+    await handleStripeEvent(stripeEvent('customer.subscription.deleted'));
+    await handleStripeEvent(stripeEvent('customer.subscription.created', { id: 'sub_test_2' }));
+
+    expect(sentEmails).toHaveLength(2);
+  });
+
+  it('ne reabonne pas apres un rejeu ou un renouvellement', async () => {
     const user = await seedUser();
     const event = stripeEvent('customer.subscription.created');
     await handleStripeEvent(event);
@@ -238,6 +258,7 @@ describe('double opt-in et desabonnement', () => {
     sentEmails.length = 0;
 
     await handleStripeEvent(event);
+    await handleStripeEvent(stripeEvent('customer.subscription.updated'));
 
     expect(await getNewsletterState(user.id)).toBe('unsubscribed');
     expect(sentEmails).toHaveLength(0);
@@ -248,13 +269,11 @@ describe('double opt-in et desabonnement', () => {
     expect(await getNewsletterState(user.id)).toBe('none');
 
     await handleStripeEvent(stripeEvent('customer.subscription.created'));
-    expect(await getNewsletterState(user.id)).toBe('waitingConfirmation');
+    expect(await getNewsletterState(user.id)).toBe('receiving');
 
     const { confirmToken } = await prisma.newsletterSubscription.findUniqueOrThrow({
       where: { userId: user.id },
     });
-    await confirmSubscription(confirmToken);
-    expect(await getNewsletterState(user.id)).toBe('receiving');
 
     await handleStripeEvent(stripeEvent('invoice.payment_failed'));
     expect(await getNewsletterState(user.id)).toBe('paymentIssue');
@@ -270,7 +289,6 @@ describe('double opt-in et desabonnement', () => {
   });
 
   it('refuse un jeton inconnu', async () => {
-    expect(await confirmSubscription('jeton-inconnu')).toBe(false);
     expect(await unsubscribe('jeton-inconnu')).toBe(false);
   });
 });

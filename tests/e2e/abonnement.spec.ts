@@ -7,7 +7,7 @@ import { signIn } from './utils';
 const WEBHOOK_SECRET = process.env.STRIPE_WEBHOOK_SECRET ?? 'whsec_dev_fake_secret';
 
 test.describe('parcours abonnement', () => {
-  test('le webhook signe cree l abonnement et le double opt-in', async ({ page, request }) => {
+  test('le webhook signe active l abonnement sans autre etape', async ({ page, request }) => {
     const email = uniqueEmail('abonne');
     const user = await createVerifiedUser(email);
     const customerId = `cus_e2e_${user.id}`;
@@ -52,20 +52,14 @@ test.describe('parcours abonnement', () => {
     });
     expect(response.ok()).toBeTruthy();
 
-    const subscription = await prisma.newsletterSubscription.findUniqueOrThrow({
-      where: { userId: user.id },
-    });
-    expect(subscription.confirmed).toBe(false);
-
     await page.goto('/account/billing');
     await expect(page.getByTestId('subscription-status-active')).toBeVisible();
-    await expect(page.getByTestId('newsletter-state-waitingConfirmation')).toBeVisible();
+    await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
     await expect(page.getByTestId('billing-subscribe')).toHaveCount(0);
 
     expect((await page.request.post('/api/stripe/checkout')).status()).toBe(409);
 
-    await page.goto(`/api/newsletter/confirm/${subscription.confirmToken}`);
-    await expect(page).toHaveURL(/confirmation=ok/);
+    await page.goto('/newsletter');
     await expect(page.getByTestId('newsletter-state-receiving')).toBeVisible();
 
     await page.goto('/');

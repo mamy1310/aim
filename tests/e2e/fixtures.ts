@@ -68,8 +68,6 @@ export async function createSubscriber(email: string) {
   await prisma.newsletterSubscription.create({
     data: {
       userId: user.id,
-      confirmed: true,
-      confirmedAt: new Date(),
       confirmToken: `e2e-${user.id}`.padEnd(32, '0').slice(0, 32),
     },
   });

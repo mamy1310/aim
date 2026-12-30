@@ -35,7 +35,7 @@ export const ACTIVE_STATUSES = ['active', 'trialing'];
 
 export const activeSubscriberWhere = {
   emailVerified: { not: null },
-  newsletterSubscription: { confirmed: true, unsubscribedAt: null },
+  newsletterSubscription: { unsubscribedAt: null },
   stripeSubscriptions: { some: { status: { in: ACTIVE_STATUSES } } },
 } satisfies Prisma.UserWhereInput;
 

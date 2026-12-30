@@ -2,7 +2,8 @@ import type Stripe from 'stripe';
 
 import { prisma } from '@/lib/db';
 import { generateToken } from '@/lib/auth/tokens';
-import { sendDoubleOptInEmail, sendPaymentFailedEmail } from '@/lib/email/subscription-emails';
+import { sendPaymentFailedEmail, sendWelcomeEmail } from '@/lib/email/subscription-emails';
+import { ACTIVE_STATUSES } from '@/lib/newsletter/recipients';
 
 export type WebhookOutcome = { handled: boolean; reason?: string };
 
@@ -19,13 +20,15 @@ function periodDates(subscription: Stripe.Subscription): { start: Date; end: Dat
 const idOf = (reference: string | { id: string }): string =>
   typeof reference === 'string' ? reference : reference.id;
 
-async function upsertSubscription(subscription: Stripe.Subscription) {
+// Stripe does not guarantee the order: a late `created` must not undo an `updated`.
+async function saveSubscription(subscription: Stripe.Subscription, isCreation: boolean) {
   const user = await prisma.user.findUnique({
     where: { stripeCustomerId: idOf(subscription.customer) },
   });
   if (!user) return null;
 
   const { start, end } = periodDates(subscription);
+  const stripeSubscriptionId = subscription.id;
   const data = {
     status: subscription.status,
     stripePriceId: subscription.items.data[0]?.price.id ?? '',
@@ -34,29 +37,33 @@ async function upsertSubscription(subscription: Stripe.Subscription) {
     cancelAtPeriodEnd: subscription.cancel_at_period_end ?? false,
   };
 
-  await prisma.stripeSubscription.upsert({
-    where: { stripeSubscriptionId: subscription.id },
-    update: data,
-    create: { ...data, userId: user.id, stripeSubscriptionId: subscription.id },
+  // A subscription starts once: replayed or simultaneous events find it already started.
+  const started = await prisma.$transaction(async (tx) => {
+    const isActive = ACTIVE_STATUSES.includes(subscription.status);
+    let { count } = await tx.stripeSubscription.createMany({
+      data: { ...data, userId: user.id, stripeSubscriptionId },
+      skipDuplicates: true,
+    });
+    if (!count && isActive) {
+      ({ count } = await tx.stripeSubscription.updateMany({
+        where: { stripeSubscriptionId, status: 'incomplete' },
+        data,
+      }));
+    }
+    if (!count && !isCreation) {
+      await tx.stripeSubscription.update({ where: { stripeSubscriptionId }, data });
+    }
+    if (!count || !isActive) return false;
+
+    await tx.newsletterSubscription.upsert({
+      where: { userId: user.id },
+      update: { unsubscribedAt: null },
+      create: { userId: user.id, confirmToken: generateToken() },
+    });
+    return true;
   });
 
-  return user;
-}
-
-async function startDoubleOptIn(user: { id: string; email: string }, subscribedAt: Date) {
-  const existing = await prisma.newsletterSubscription.findUnique({ where: { userId: user.id } });
-
-  // Older than the unsubscribe: a replay, not a new subscription.
-  const restarts = existing?.unsubscribedAt && existing.unsubscribedAt < subscribedAt;
-  if (existing && !restarts) return;
-
-  const confirmToken = generateToken();
-  await prisma.newsletterSubscription.upsert({
-    where: { userId: user.id },
-    update: { confirmToken, confirmed: false, confirmedAt: null, unsubscribedAt: null },
-    create: { userId: user.id, confirmToken },
-  });
-  await sendDoubleOptInEmail(user.email, confirmToken);
+  return { email: user.email, started };
 }
 
 // Stripe replays events, so every handler must be idempotent.
@@ -75,17 +82,16 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<WebhookOut
       return { handled: true };
     }
 
-    case 'customer.subscription.created': {
-      const user = await upsertSubscription(event.data.object as Stripe.Subscription);
-      if (!user) return UNKNOWN_CUSTOMER;
-
-      await startDoubleOptIn(user, new Date(event.created * 1000));
-      return { handled: true };
-    }
-
+    case 'customer.subscription.created':
     case 'customer.subscription.updated': {
-      const user = await upsertSubscription(event.data.object as Stripe.Subscription);
-      return user ? { handled: true } : UNKNOWN_CUSTOMER;
+      const saved = await saveSubscription(
+        event.data.object as Stripe.Subscription,
+        event.type === 'customer.subscription.created',
+      );
+      if (!saved) return UNKNOWN_CUSTOMER;
+
+      if (saved.started) await sendWelcomeEmail(saved.email);
+      return { handled: true };
     }
 
     case 'customer.subscription.deleted': {
@@ -108,8 +114,9 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<WebhookOut
       });
       if (!record) return { handled: false, reason: 'abonnement inconnu' };
 
-      await prisma.stripeSubscription.update({
-        where: { id: record.id },
+      // Only `customer.subscription.updated` moves a subscription out of `incomplete`: it starts it.
+      await prisma.stripeSubscription.updateMany({
+        where: { id: record.id, status: { not: 'incomplete' } },
         data: { status: 'past_due' },
       });
 
@@ -126,7 +133,10 @@ export async function handleStripeEvent(event: Stripe.Event): Promise<WebhookOut
       if (!line?.period) return { handled: false, reason: 'facture sans periode' };
 
       await prisma.stripeSubscription.updateMany({
-        where: { stripeSubscriptionId: subscriptionId, status: { not: 'canceled' } },
+        where: {
+          stripeSubscriptionId: subscriptionId,
+          status: { notIn: ['canceled', 'incomplete'] },
+        },
         data: {
           status: 'active',
           currentPeriodStart: new Date(line.period.start * 1000),

@@ -41,7 +41,7 @@ export async function exportUserData(userId: string) {
         },
       },
       newsletterSubscription: {
-        select: { confirmed: true, confirmedAt: true, unsubscribedAt: true, maxLevel: true },
+        select: { unsubscribedAt: true, maxLevel: true },
       },
       stripeSubscriptions: {
         select: {

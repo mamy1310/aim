@@ -46,8 +46,9 @@ jamais pour un build de production.
 1. `pnpm db:reset` pour repartir d'une base propre (demande confirmation, efface la base locale).
 2. Apprenant : créer un compte, ouvrir l'e-mail de confirmation dans le simulateur, suivre un cours,
    passer le quiz, afficher le badge.
-3. Abonnement : page La Quotidienne, « M'abonner », « Payer 2,99 € », puis confirmer l'abonnement
-   depuis l'e-mail reçu. Le portail permet de faire échouer un prélèvement ou de résilier.
+3. Abonnement : page La Quotidienne, « M'abonner », « Payer 2,99 € ». L'abonnement est actif
+   aussitôt et un e-mail de bienvenue arrive dans le simulateur. Le portail permet de faire échouer
+   un prélèvement ou de résilier.
 4. Newsletter : dans le simulateur, lancer `newsletter-fetch`, `newsletter-summarize` puis
    `newsletter-build`. Un e-mail « Brouillon de newsletter à valider » par niveau mène à l'éditeur :
    relire, « Valider et envoyer », puis lire l'édition dans la boîte de réception.
