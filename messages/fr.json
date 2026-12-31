@@ -805,7 +805,7 @@
     "price": "2,99 €",
     "per": "par mois, sans engagement",
     "bullets": [
-      "Un seul article par jour, choisi et relu",
+      "Un seul article par jour, relu ou signalé comme non relu",
       "Un article adapté à ton niveau",
       "Désabonnement en un clic"
     ],
